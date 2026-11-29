@@ -43,7 +43,6 @@ import com.mediqueue.app.LocaleHelper
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.theme.MediColors
 
-private val PreviewCard = Color(0xFFE3F2F1)
 private val BadgeBg = Color(0xFFDDF3E7)
 private val BadgeText = Color(0xFF1B8A57)
 
@@ -66,23 +65,6 @@ fun LanguageScreen(onSaved: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
-        // Top pill (full width)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MediColors.Pill)
-                .padding(horizontal = 15.dp, vertical = 11.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.language_pill),
-                color = MediColors.Teal,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        Spacer(Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.language_title),
             color = MediColors.Text,
@@ -113,42 +95,7 @@ fun LanguageScreen(onSaved: () -> Unit) {
             onClick = { pending = "bn" }
         )
 
-        Spacer(Modifier.height(14.dp))
-        // Live preview: pending language er sample text
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(PreviewCard)
-                .padding(16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.live_preview),
-                color = MediColors.Muted,
-                fontSize = 11.sp,
-                letterSpacing = 0.8.sp
-            )
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = if (pending == "bn") {
-                    "আপনার পরবর্তী অ্যাপয়েন্টমেন্ট\nসকাল ১০:৩০ · টোকেন ৫"
-                } else {
-                    "Your next appointment\n10:30 AM · Token 5"
-                },
-                color = MediColors.Text,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 26.sp
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.preview_note),
-                color = MediColors.Muted,
-                fontSize = 12.sp
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
         Button(
             onClick = {
                 onSaved()

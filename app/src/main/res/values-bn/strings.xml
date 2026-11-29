@@ -409,4 +409,5 @@
     <string name="admin_doctor_deactivated">ডাক্তার নিষ্ক্রিয় করা হয়েছে</string>
     <string name="admin_doctor_activated">ডাক্তার সক্রিয় করা হয়েছে</string>
     <string name="error_doctor_toggle">ডাক্তারের অবস্থা বদলানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="no_prescriptions_hint">ডাক্তারের দেওয়া প্রেসক্রিপশন এখানে দেখা যাবে।</string>
 </resources>

@@ -108,12 +108,36 @@ fun PrescriptionsScreen(
 
             Spacer(Modifier.height(16.dp))
             if (prescriptions.isEmpty()) {
-                Text(
-                    stringResource(R.string.no_prescriptions),
-                    color = MediColors.Muted,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 30.dp)
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 40.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(Color(0xFFE6F3F2)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        MediIcon(IconKind.Heart, tint = MediColors.Teal, iconSize = 34.dp)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        stringResource(R.string.no_prescriptions),
+                        color = MediColors.Text,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.no_prescriptions_hint),
+                        color = MediColors.Muted,
+                        fontSize = 13.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
             }
 
             prescriptions.forEach { p ->

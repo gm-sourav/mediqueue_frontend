@@ -21,6 +21,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -119,24 +121,46 @@ fun MediInput(
     imeAction: ImeAction = ImeAction.Next,
     password: Boolean = false
 ) {
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = true,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(LocalFieldFocus.current?.let { Modifier.focusRequester(it) } ?: Modifier),
-        textStyle = TextStyle(color = MediColors.Text, fontSize = 13.sp),
-        cursorBrush = SolidColor(MediColors.Teal),
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        decorationBox = { inner ->
-            Box {
-                if (value.isEmpty() && !LocalInsideLabeledField.current) {
-                    Text(text = hint, color = MediColors.Muted, fontSize = 13.sp)
+    var showPassword by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val focusMod = LocalFieldFocus.current?.let { Modifier.focusRequester(it) } ?: Modifier
+
+    val field: @Composable (Modifier) -> Unit = { m ->
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            modifier = m.then(focusMod),
+            textStyle = TextStyle(color = MediColors.Text, fontSize = 13.sp),
+            cursorBrush = SolidColor(MediColors.Teal),
+            visualTransformation = if (password && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            decorationBox = { inner ->
+                Box {
+                    if (value.isEmpty() && !LocalInsideLabeledField.current) {
+                        Text(text = hint, color = MediColors.Muted, fontSize = 13.sp)
+                    }
+                    inner()
                 }
-                inner()
             }
+        )
+    }
+
+    if (password) {
+        androidx.compose.foundation.layout.Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            field(Modifier.weight(1f))
+            Text(
+                text = androidx.compose.ui.res.stringResource(
+                    if (showPassword) com.mediqueue.app.R.string.hide else com.mediqueue.app.R.string.show
+                ),
+                color = MediColors.Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.clickable { showPassword = !showPassword }
+            )
         }
-    )
+    } else {
+        field(modifier.fillMaxWidth())
+    }
 }

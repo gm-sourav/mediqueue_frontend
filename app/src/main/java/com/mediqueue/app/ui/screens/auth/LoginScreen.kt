@@ -146,7 +146,21 @@ fun LoginScreen(
                 )
             }
 
-            Spacer(Modifier.height(38.dp))
+            Spacer(Modifier.height(30.dp))
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(RoundedCornerShape(19.dp))
+                    .background(Color.White),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_logo_mark_teal),
+                    contentDescription = null,
+                    modifier = Modifier.size(50.dp)
+                )
+            }
+            Spacer(Modifier.height(18.dp))
             Text(
                 text = stringResource(R.string.login_title),
                 color = MediColors.Text,

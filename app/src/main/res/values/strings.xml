@@ -417,4 +417,5 @@
     <string name="admin_doctor_deactivated">Doctor deactivated</string>
     <string name="admin_doctor_activated">Doctor activated</string>
     <string name="error_doctor_toggle">Could not change doctor status. Try again.</string>
+    <string name="no_prescriptions_hint">Prescriptions written by your doctor will show up here.</string>
 </resources>
