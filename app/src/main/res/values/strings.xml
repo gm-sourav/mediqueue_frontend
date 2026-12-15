@@ -418,4 +418,15 @@
     <string name="admin_doctor_activated">Doctor activated</string>
     <string name="error_doctor_toggle">Could not change doctor status. Try again.</string>
     <string name="no_prescriptions_hint">Prescriptions written by your doctor will show up here.</string>
+    <string name="welcome_title">Let\'s get started!</string>
+    <string name="welcome_subtitle">Sign in or create an account to book doctors and skip the waiting line.</string>
+    <string name="login_success_title">Yeay! Welcome Back</string>
+    <string name="login_success_msg">Once again you logged in to MediQueue successfully.</string>
+    <string name="login_success_go_home">Go to home</string>
+    <string name="delete_department">Delete</string>
+    <string name="delete_department_title">Delete this department?</string>
+    <string name="delete_department_msg">\"%1$s\" will be removed. This only works if it has no doctors.</string>
+    <string name="admin_department_deleted">Department deleted.</string>
+    <string name="error_department_has_doctors">This department still has doctors. Move or delete them first.</string>
+    <string name="error_department_delete">Couldn\'t delete the department.</string>
 </resources>

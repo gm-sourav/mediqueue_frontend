@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -232,7 +233,7 @@ fun LoginScreen(
             Button(
                 onClick = { signIn() },
                 enabled = !loading,
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MediColors.Teal,
                     contentColor = MediColors.OnTeal,
@@ -306,14 +307,14 @@ private fun FieldCard(
     focusRequester: FocusRequester,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(14.dp)
     val keyboard = LocalSoftwareKeyboardController.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MediColors.Card)
-            .border(1.dp, if (error) MediColors.Danger else MediColors.Border, shape)
+            .background(MediColors.Field)
+            .border(1.dp, if (error) MediColors.Danger else Color.Transparent, shape)
             // tap anywhere on the card -> focus the text field and open the keyboard
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

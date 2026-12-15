@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -109,15 +110,14 @@ fun DoctorsListScreen(
             Spacer(Modifier.height(14.dp))
 
             // Search bar
-            val searchShape = RoundedCornerShape(14.dp)
+            val searchShape = RoundedCornerShape(26.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .clip(searchShape)
-                    .background(MediColors.Card)
-                    .border(1.dp, MediColors.Border, searchShape)
-                    .padding(horizontal = 14.dp),
+                    .background(MediColors.Field)
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MediIcon(IconKind.Search, tint = MediColors.Muted, iconSize = 18.dp)
@@ -182,8 +182,7 @@ private fun DeptChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) MediColors.Teal else MediColors.Card)
-            .border(1.dp, if (selected) MediColors.Teal else MediColors.Border, shape)
+            .background(if (selected) MediColors.Teal else MediColors.Field)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
@@ -198,58 +197,82 @@ private fun DeptChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(22.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = 3.dp,
+                shape = shape,
+                ambientColor = Color(0x330A8A83),
+                spotColor = Color(0x330A8A83)
+            )
             .clip(shape)
             .background(MediColors.Card)
-            .border(1.dp, MediColors.Border, shape)
+            .border(1.dp, Color(0xFFE9F0F2), shape)
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
-        // Avatar + name
+        // Photo + name, specialty, experience and fee chips
         Row(verticalAlignment = Alignment.CenterVertically) {
-            DoctorAvatar(name = doctor.name, avatarSize = 52.dp)
-            Spacer(Modifier.width(12.dp))
-            Column {
+            DoctorAvatar(name = doctor.name, avatarSize = 84.dp, corner = 24.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = doctor.name,
                     color = MediColors.Text,
-                    fontSize = 13.sp,
+                    fontSize = 15.5.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.years_experience, localizedNumber(doctor.experienceYears)) +
-                            " · " + doctor.specialty,
+                    text = doctor.specialty,
                     color = MediColors.Muted,
-                    fontSize = 12.sp
+                    fontSize = 12.5.sp
                 )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MediColors.Pill)
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.years_short, localizedNumber(doctor.experienceYears)),
+                            color = MediColors.Teal,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MediColors.Field)
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.fee_compact, localizedNumber(doctor.fee)),
+                            color = MediColors.Text,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
         }
 
-        // Fee row
+        // Divider
+        Spacer(Modifier.height(14.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MediColors.Field)
+        )
         Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.consultation),
-                color = MediColors.Text.copy(alpha = 0.85f),
-                fontSize = 12.5.sp
-            )
-            Text(
-                text = stringResource(R.string.fee_format, localizedNumber(doctor.fee)),
-                color = MediColors.Text,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
 
         // Next slot + View
-        Spacer(Modifier.height(12.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -257,25 +280,38 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
         ) {
             val chipBg = if (doctor.availableToday) BadgeGreenBg else MediColors.Pill
             val chipFg = if (doctor.availableToday) BadgeGreenText else MediColors.Teal
-            Box(
+            Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .weight(1f, fill = false)
+                    .clip(RoundedCornerShape(50))
                     .background(chipBg)
-                    .padding(horizontal = 14.dp, vertical = 9.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                MediIcon(IconKind.Calendar, tint = chipFg, iconSize = 14.dp)
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = doctor.nextSlot ?: stringResource(R.string.no_slots),
                     color = chipFg,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1
                 )
             }
-            Text(
-                text = stringResource(R.string.view_action) + " ›",
-                color = MediColors.Teal,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Medium
-            )
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MediColors.Teal)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.view_action) + " ›",
+                    color = MediColors.OnTeal,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

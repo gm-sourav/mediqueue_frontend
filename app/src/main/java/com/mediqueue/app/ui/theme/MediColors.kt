@@ -7,6 +7,7 @@ object MediColors {
     val Bg = Color(0xFFF3F8FA)        // app background (very light blue-grey)
     val Card = Color(0xFFFFFFFF)      // cards / surfaces
     val Border = Color(0xFFDDE8EC)
+    val Field = Color(0xFFEEF3F5)     // filled text-field background
     val Pill = Color(0xFFE2F4F3)      // soft teal tint
     val Teal = Color(0xFF0A8A83)      // primary
     val TealDark = Color(0xFF066B6B)

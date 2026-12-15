@@ -49,10 +49,12 @@ import com.mediqueue.app.ui.screens.auth.LanguageScreen
 import com.mediqueue.app.ui.screens.auth.PersonalDetailsScreen
 import com.mediqueue.app.ui.screens.auth.ProfileViewModel
 import com.mediqueue.app.ui.screens.auth.LoginScreen
+import com.mediqueue.app.ui.screens.auth.LoginSuccessDialog
 import com.mediqueue.app.ui.screens.auth.ProfileScreen
 import com.mediqueue.app.ui.screens.auth.ProfileWithBottomBar
 import com.mediqueue.app.ui.screens.auth.RegisterScreen
 import com.mediqueue.app.ui.screens.auth.SplashScreen
+import com.mediqueue.app.ui.screens.auth.WelcomeScreen
 import com.mediqueue.app.ui.screens.doctor.CreateSlotsScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorAppointment
 import com.mediqueue.app.ui.screens.doctor.DoctorAction
@@ -151,6 +153,23 @@ class MainActivity : ComponentActivity() {
                     // Temporary shorol navigation (pore real Navigation e jabe)
                     var screen by rememberSaveable { mutableStateOf("splash") }
                     var reload by remember { mutableIntStateOf(0) }
+                    // Role of the person who just logged in; not null while the "Welcome back" card is shown
+                    var welcomeBackRole by remember { mutableStateOf<String?>(null) }
+                    fun finishLogin() {
+                        val role = welcomeBackRole ?: return
+                        welcomeBackRole = null
+                        vm.reset()
+                        dvm.reset()
+                        avm.reset()
+                        pvm.reset()
+                        screen = homeFor(role)
+                    }
+                    LaunchedEffect(welcomeBackRole) {
+                        if (welcomeBackRole != null) {
+                            kotlinx.coroutines.delay(3000)
+                            finishLogin()
+                        }
+                    }
 
                     var selectedDocAppt by remember { mutableStateOf<DoctorAppointment?>(null) }
 
@@ -225,8 +244,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Appointment reminders: ask notification permission once on Home, and
-                    // (re)schedule a reminder for every upcoming appointment whenever the list loads
+
                     val notifLauncher = rememberLauncherForActivityResult(
                         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
                     ) { }
@@ -261,7 +279,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     BackHandler(
-                        enabled = screen !in listOf("splash", "login", "patient_home", "doctor_dashboard", "admin_home")
+                        enabled = screen !in listOf("splash", "welcome", "patient_home", "doctor_dashboard", "admin_home")
                     ) {
                         screen = when (screen) {
                             "language", "personal_details", "help_support" -> "profile"
@@ -277,6 +295,7 @@ class MainActivity : ComponentActivity() {
                             "add_doctor", "edit_doctor" -> "admin_doctors"
                             "admin_doctors", "admin_departments" -> "admin_home"
                             "register" -> "login"
+                            "login" -> "welcome"
                             else -> "login"
                         }
                     }
@@ -284,21 +303,25 @@ class MainActivity : ComponentActivity() {
                     when (screen) {
                         "splash" -> SplashScreen(
                             onFinished = {
-                                screen = if (ApiClient.session.isLoggedIn) homeFor(ApiClient.session.role) else "login"
+                                screen = if (ApiClient.session.isLoggedIn) homeFor(ApiClient.session.role) else "welcome"
                             }
                         )
 
-                        "login" -> LoginScreen(
-                            onLoginSuccess = { auth ->
-                                vm.reset()
-                                dvm.reset()
-                                avm.reset()
-                                pvm.reset()
-                                screen = homeFor(auth.role)
-                            },
-                            onCreateAccount = { screen = "register" },
-                            onForgotPassword = { screen = "forgot_password" }
+                        "welcome" -> WelcomeScreen(
+                            onSignIn = { screen = "login" },
+                            onCreateAccount = { screen = "register" }
                         )
+
+                        "login" -> {
+                            LoginScreen(
+                                onLoginSuccess = { auth -> welcomeBackRole = auth.role },
+                                onCreateAccount = { screen = "register" },
+                                onForgotPassword = { screen = "forgot_password" }
+                            )
+                            if (welcomeBackRole != null) {
+                                LoginSuccessDialog(onContinue = { finishLogin() })
+                            }
+                        }
 
                         "forgot_password" -> ForgotPasswordScreen(
                             onBackToLogin = { screen = "login" },
@@ -554,6 +577,11 @@ class MainActivity : ComponentActivity() {
                                             } else {
                                                 toast(err)
                                             }
+                                        }
+                                    },
+                                    onDelete = { dep ->
+                                        avm.deleteDepartment(dep.id) { ok, err ->
+                                            if (ok) toast(R.string.admin_department_deleted) else toast(err)
                                         }
                                     },
                                     onTabSelected = { screen = adminRouteFor(it) }

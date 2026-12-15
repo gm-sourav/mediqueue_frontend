@@ -281,7 +281,7 @@ fun PersonalDetailsScreen(
                     if (nameOk && phoneOk) onSave(name, phone, gender, bloodGroup, dob)
                 },
                 enabled = changed && !isSaving,
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MediColors.Teal,
                     contentColor = MediColors.OnTeal,

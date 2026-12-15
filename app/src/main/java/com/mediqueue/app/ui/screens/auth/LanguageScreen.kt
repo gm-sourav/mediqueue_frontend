@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.mediqueue.app.LocaleHelper
 import com.mediqueue.app.R
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val BadgeBg = Color(0xFFDDF3E7)
@@ -103,7 +104,7 @@ fun LanguageScreen(onSaved: () -> Unit) {
                     LocaleHelper.apply(context, pending)
                 }
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MediColors.Teal,
                 contentColor = MediColors.OnTeal
@@ -125,10 +126,11 @@ private fun LanguageOptionCard(
     isPending: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, if (isPending) MediColors.Teal else MediColors.Border, shape)

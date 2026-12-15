@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import com.mediqueue.app.ui.theme.MediColors
 
 private val DxHeaderBg = Color(0xFFEAF5F4)
@@ -74,18 +77,19 @@ fun PrescriptionDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(DxHeaderBg)
-                    .padding(16.dp),
+                    .softCardShadow(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MediColors.Teal)
+                    .padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DoctorAvatar(name = prescription.doctorName, avatarSize = 52.dp, corner = 26.dp)
+                DoctorAvatar(name = prescription.doctorName, avatarSize = 56.dp, corner = 20.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         prescription.doctorName,
-                        color = MediColors.Text,
-                        fontSize = 15.sp,
+                        color = MediColors.OnTeal,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(6.dp))
@@ -93,7 +97,7 @@ fun PrescriptionDetailScreen(
                         text = listOf(prescription.department, prescription.dateText)
                             .filter { it.isNotBlank() }
                             .joinToString(" · "),
-                        color = MediColors.Muted,
+                        color = Color.White.copy(alpha = 0.85f),
                         fontSize = 12.5.sp
                     )
                 }
@@ -101,8 +105,8 @@ fun PrescriptionDetailScreen(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(DxNewBg)
-                            .padding(horizontal = 11.dp, vertical = 9.dp)
+                            .background(Color.White)
+                            .padding(horizontal = 11.dp, vertical = 7.dp)
                     ) {
                         Text(
                             stringResource(R.string.new_badge),
@@ -120,12 +124,22 @@ fun PrescriptionDetailScreen(
                 SectionLabel(stringResource(R.string.diagnosis_label))
                 Spacer(Modifier.height(8.dp))
                 InfoCard {
-                    Text(
-                        prescription.summary,
-                        color = MediColors.Text,
-                        fontSize = 14.sp,
-                        lineHeight = 21.sp
-                    )
+                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                        Box(
+                            modifier = Modifier
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
+                                .background(MediColors.Teal)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            prescription.summary,
+                            color = MediColors.Text,
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp
+                        )
+                    }
                 }
             }
 
@@ -170,10 +184,11 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun InfoCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -185,10 +200,11 @@ private fun InfoCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun MedicineCard(number: Int, item: MedicineItem) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -226,9 +242,9 @@ private fun MedicineCard(number: Int, item: MedicineItem) {
             Spacer(Modifier.width(10.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(CircleShape)
                     .background(MediColors.Pill)
-                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
             ) {
                 Text(
                     item.dose,

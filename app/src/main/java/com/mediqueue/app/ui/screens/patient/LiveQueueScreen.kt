@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.delay
 
@@ -252,9 +253,10 @@ fun LiveQueueScreen(
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

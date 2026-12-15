@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -52,6 +54,7 @@ import com.mediqueue.app.ui.components.PatientTab
 import com.mediqueue.app.ui.components.StatusBadge
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import java.time.LocalDate
 import java.time.LocalTime
@@ -141,15 +144,21 @@ fun PatientHomeScreen(
                     Text(
                         text = stringResource(greetingRes, firstName),
                         color = MediColors.Text,
-                        fontSize = 21.sp,
+                        fontSize = 23.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
-                UserAvatar(
-                    name = patientName,
-                    avatarSize = 46.dp,
-                    modifier = Modifier.clickable(onClick = onAvatarClick)
-                )
+                Box(
+                    modifier = Modifier
+                        .border(2.dp, MediColors.Teal, CircleShape)
+                        .padding(3.dp)
+                ) {
+                    UserAvatar(
+                        name = patientName,
+                        avatarSize = 46.dp,
+                        modifier = Modifier.clickable(onClick = onAvatarClick)
+                    )
+                }
             }
 
             // ---------- Hero ----------
@@ -173,7 +182,7 @@ fun PatientHomeScreen(
                     Text(
                         text = stringResource(R.string.departments_title),
                         color = MediColors.Text,
-                        fontSize = 15.sp,
+                        fontSize = 16.5.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -182,9 +191,10 @@ fun PatientHomeScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(50))
+                            .background(MediColors.Pill)
                             .clickable(onClick = onBookClick)
-                            .padding(4.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -201,7 +211,7 @@ fun PatientHomeScreen(
                                 .padding(vertical = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            DepartmentIcon(icon = dept.icon, boxSize = 60.dp, corner = 18.dp)
+                            DepartmentIcon(icon = dept.icon, boxSize = 60.dp, corner = 30.dp)
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = dept.name,
@@ -226,7 +236,7 @@ fun PatientHomeScreen(
                 Text(
                     text = stringResource(R.string.next_appointment),
                     color = MediColors.Text,
-                    fontSize = 15.sp,
+                    fontSize = 16.5.sp,
                     fontWeight = FontWeight.Bold
                 )
                 if (nextAppointment != null) StatusBadge(status = nextAppointment.status)
@@ -250,26 +260,31 @@ fun PatientHomeScreen(
 
 @Composable
 private fun HeroCard(onBookClick: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(28.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(Color(0xFF12B5AC), Color(0xFF0A8A83), Color(0xFF066B6B))
                 )
             )
-            .padding(start = 20.dp, top = 20.dp, bottom = 20.dp, end = 12.dp),
+            .drawBehind {
+                drawCircle(Color.White.copy(alpha = 0.08f), radius = size.height * 0.75f, center = Offset(size.width * 0.95f, -size.height * 0.1f))
+                drawCircle(Color.White.copy(alpha = 0.06f), radius = size.height * 0.45f, center = Offset(size.width * 0.05f, size.height * 1.05f))
+            }
+            .padding(start = 22.dp, top = 22.dp, bottom = 22.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.home_hero_title),
                 color = Color.White,
-                fontSize = 19.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                lineHeight = 25.sp
+                lineHeight = 26.sp
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -281,10 +296,10 @@ private fun HeroCard(onBookClick: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(50))
                     .background(Color.White)
                     .clickable(onClick = onBookClick)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 18.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MediIcon(IconKind.Calendar, tint = MediColors.Teal, iconSize = 17.dp)
@@ -298,14 +313,23 @@ private fun HeroCard(onBookClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(8.dp))
+        // Decorative badge (replaces the old faceless doctor picture): stethoscope in soft rings
         Box(
             modifier = Modifier
-                .size(104.dp)
+                .size(112.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.BottomCenter
+                .background(Color.White.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center
         ) {
-            DoctorAvatar(name = "Dr. Care", avatarSize = 104.dp, corner = 52.dp)
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.22f)),
+                contentAlignment = Alignment.Center
+            ) {
+                MediIcon(IconKind.Stethoscope, tint = Color.White, iconSize = 42.dp, strokeWidth = 1.7f)
+            }
         }
     }
 }
@@ -316,6 +340,7 @@ private fun PrescriptionsLink(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -325,8 +350,8 @@ private fun PrescriptionsLink(onClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .size(48.dp)
+                .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xFFEFE8FB)),
             contentAlignment = Alignment.Center
         ) {
@@ -340,7 +365,15 @@ private fun PrescriptionsLink(onClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f)
         )
-        MediIcon(IconKind.ChevronRight, tint = MediColors.Muted, iconSize = 20.dp)
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(MediColors.Field),
+            contentAlignment = Alignment.Center
+        ) {
+            MediIcon(IconKind.ChevronRight, tint = MediColors.Muted, iconSize = 18.dp)
+        }
     }
 }
 
@@ -350,6 +383,7 @@ private fun LiveQueueCard(queue: QueueInfo) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -391,10 +425,15 @@ private fun LiveQueueCard(queue: QueueInfo) {
         Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MediColors.Pill)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
                 Text(
                     text = stringResource(R.string.your_token),
                     color = MediColors.Muted,
@@ -404,11 +443,17 @@ private fun LiveQueueCard(queue: QueueInfo) {
                 Text(
                     text = "#" + localizedNumber(queue.myToken),
                     color = MediColors.Teal,
-                    fontSize = 36.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MediColors.Field)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
                 Text(
                     text = stringResource(R.string.now_serving),
                     color = MediColors.Muted,
@@ -418,7 +463,7 @@ private fun LiveQueueCard(queue: QueueInfo) {
                 Text(
                     text = "#" + localizedNumber(queue.nowServing),
                     color = MediColors.Text,
-                    fontSize = 22.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -428,15 +473,15 @@ private fun LiveQueueCard(queue: QueueInfo) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
                 .background(ProgressTrack)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(queue.progress.coerceIn(0f, 1f))
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(Brush.horizontalGradient(listOf(MediColors.TealLight, MediColors.Teal)))
             )
         }
@@ -473,6 +518,7 @@ private fun AppointmentCard(appointment: NextAppointment, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -483,7 +529,7 @@ private fun AppointmentCard(appointment: NextAppointment, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            DoctorAvatar(name = appointment.doctorName, avatarSize = 52.dp, corner = 16.dp)
+            DoctorAvatar(name = appointment.doctorName, avatarSize = 58.dp, corner = 18.dp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -505,9 +551,9 @@ private fun AppointmentCard(appointment: NextAppointment, onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MediColors.Bg)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .clip(RoundedCornerShape(16.dp))
+                .background(MediColors.Field)
+                .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -523,7 +569,7 @@ private fun AppointmentCard(appointment: NextAppointment, onClick: () -> Unit) {
             }
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(50))
                     .background(MediColors.Pill)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
@@ -544,6 +590,7 @@ private fun EmptyAppointmentCard(onBookClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -553,8 +600,8 @@ private fun EmptyAppointmentCard(onBookClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .size(52.dp)
+                .clip(RoundedCornerShape(18.dp))
                 .background(MediColors.Pill),
             contentAlignment = Alignment.Center
         ) {

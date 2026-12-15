@@ -67,7 +67,7 @@ private val BadgeRedText = Color(0xFFC73B2E)
 fun MediBadge(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(50))
             .background(bg)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {

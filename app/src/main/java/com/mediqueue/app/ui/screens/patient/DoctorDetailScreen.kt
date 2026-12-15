@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -47,6 +49,7 @@ import com.mediqueue.app.ui.components.BadgeGreenText
 import com.mediqueue.app.ui.components.MediBadge
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val AvatarBg = Color(0xFFE3F2F1)
@@ -80,6 +83,10 @@ fun DoctorDetailScreen(
             .background(MediColors.Bg)
             .statusBarsPadding()
             .navigationBarsPadding()
+    ) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
@@ -117,10 +124,18 @@ fun DoctorDetailScreen(
 
         // Avatar, name, specialty, availability
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(MediColors.Pill, Color.White)
+                    )
+                )
+                .padding(horizontal = 16.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            DoctorAvatar(name = doctor.name, avatarSize = 96.dp, corner = 30.dp)
+            DoctorAvatar(name = doctor.name, avatarSize = 112.dp, corner = 34.dp)
             Spacer(Modifier.height(16.dp))
             Text(
                 text = doctor.name,
@@ -168,26 +183,38 @@ fun DoctorDetailScreen(
 
         // About
         Spacer(Modifier.height(22.dp))
-        Text(
-            text = stringResource(R.string.about),
-            color = MediColors.Text,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = doctor.about,
-            color = MediColors.Text.copy(alpha = 0.8f),
-            fontSize = 12.5.sp,
-            lineHeight = 19.sp
-        )
-
-        // Next available
-        Spacer(Modifier.height(16.dp))
-        val cardShape = RoundedCornerShape(16.dp)
+        val aboutShape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .softCardShadow(aboutShape)
+                .clip(aboutShape)
+                .background(MediColors.Card)
+                .border(1.dp, Color(0xFFE9F0F2), aboutShape)
+                .padding(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.about),
+                color = MediColors.Text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = doctor.about,
+                color = MediColors.Text.copy(alpha = 0.8f),
+                fontSize = 13.sp,
+                lineHeight = 20.sp
+            )
+        }
+
+        // Next available
+        Spacer(Modifier.height(16.dp))
+        val cardShape = RoundedCornerShape(20.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .softCardShadow(cardShape)
                 .clip(cardShape)
                 .background(MediColors.Card)
                 .border(1.dp, MediColors.Border, cardShape)
@@ -224,17 +251,20 @@ fun DoctorDetailScreen(
             } else {
                 doctor.nextSlots.take(3).forEachIndexed { index, slot ->
                     if (index > 0) Spacer(Modifier.height(8.dp))
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(50))
                             .background(MediColors.Pill)
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        MediIcon(IconKind.Calendar, tint = MediColors.Teal, iconSize = 16.dp)
+                        Spacer(Modifier.width(10.dp))
                         Text(
                             text = slot,
                             color = MediColors.Teal,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -242,29 +272,38 @@ fun DoctorDetailScreen(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onBookClick,
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MediColors.Teal,
-                contentColor = MediColors.OnTeal
-            ),
+    }
+        // Fixed bottom bar with the Book button
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .background(Color.White)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            Text(text = stringResource(R.string.book_now), fontSize = 14.sp)
+            Button(
+                onClick = onBookClick,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MediColors.Teal,
+                    contentColor = MediColors.OnTeal
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+            ) {
+                Text(text = stringResource(R.string.book_now), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
 
 @Composable
 private fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
             .fillMaxHeight()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -274,8 +313,8 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
     ) {
         Text(
             text = value,
-            color = MediColors.Text,
-            fontSize = 13.sp,
+            color = MediColors.Teal,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )

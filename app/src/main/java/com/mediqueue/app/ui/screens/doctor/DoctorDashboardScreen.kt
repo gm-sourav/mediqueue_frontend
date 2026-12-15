@@ -48,6 +48,7 @@ import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.components.PatientAvatar
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import java.time.LocalDate
 import java.time.LocalTime
@@ -415,10 +416,11 @@ private fun DoctorAppointmentCard(
     onComplete: () -> Unit,
     onPrescription: () -> Unit
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -527,7 +529,7 @@ private fun ActionButton(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(50)
     Box(
         modifier = modifier
             .clip(shape)

@@ -410,4 +410,15 @@
     <string name="admin_doctor_activated">ডাক্তার সক্রিয় করা হয়েছে</string>
     <string name="error_doctor_toggle">ডাক্তারের অবস্থা বদলানো যায়নি। আবার চেষ্টা করুন।</string>
     <string name="no_prescriptions_hint">ডাক্তারের দেওয়া প্রেসক্রিপশন এখানে দেখা যাবে।</string>
+    <string name="welcome_title">শুরু করা যাক!</string>
+    <string name="welcome_subtitle">ডাক্তার দেখাতে ও লাইন এড়াতে সাইন ইন করুন বা অ্যাকাউন্ট খুলুন।</string>
+    <string name="login_success_title">ইয়েই! স্বাগতম</string>
+    <string name="login_success_msg">আবার সফলভাবে MediQueue-এ লগইন করেছেন।</string>
+    <string name="login_success_go_home">হোমে যান</string>
+    <string name="delete_department">মুছুন</string>
+    <string name="delete_department_title">এই বিভাগটি মুছবেন?</string>
+    <string name="delete_department_msg">\"%1$s\" মুছে যাবে। বিভাগে কোনো ডাক্তার না থাকলেই এটি মোছা যায়।</string>
+    <string name="admin_department_deleted">বিভাগ মুছে ফেলা হয়েছে।</string>
+    <string name="error_department_has_doctors">এই বিভাগে এখনো ডাক্তার আছেন। আগে তাদের সরান বা মুছুন।</string>
+    <string name="error_department_delete">বিভাগটি মোছা যায়নি।</string>
 </resources>

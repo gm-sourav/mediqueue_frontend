@@ -47,6 +47,7 @@ import com.mediqueue.app.ui.components.MediInput
 import com.mediqueue.app.ui.components.PatientBottomBar
 import com.mediqueue.app.ui.components.PatientTab
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val IconBoxBg = Color(0xFFE3F2F1)
@@ -176,17 +177,18 @@ fun DepartmentsScreen(
 
 @Composable
 private fun DepartmentCard(department: Department, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
-        DepartmentIcon(icon = department.icon, boxSize = 48.dp, corner = 15.dp)
+        DepartmentIcon(icon = department.icon, boxSize = 48.dp, corner = 24.dp)
         Spacer(Modifier.height(24.dp))
         Text(
             text = department.name,

@@ -45,6 +45,7 @@ import com.mediqueue.app.ui.components.IconKind
 import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.components.UserAvatar
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 @Composable
@@ -259,9 +260,10 @@ private fun TotalCard(
     iconColor: Color,
     modifier: Modifier
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = modifier
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -319,10 +321,11 @@ private fun RecentRow(a: AppointmentDto) {
     val whenText = runCatching {
         LocalDate.parse(a.slotDate).format(DateTimeFormatter.ofPattern("MMM d", locale))
     }.getOrDefault(a.slotDate) + " · " + formatTime(a.startTime, locale)
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

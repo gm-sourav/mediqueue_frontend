@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,7 +56,7 @@ fun FullScreenError(@StringRes messageRes: Int, onRetry: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(14.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MediColors.Teal,
                 contentColor = MediColors.OnTeal
@@ -86,7 +87,7 @@ fun FullScreenMessage(@StringRes messageRes: Int, @StringRes buttonRes: Int, onC
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = onClick,
-            shape = RoundedCornerShape(14.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MediColors.Teal,
                 contentColor = MediColors.OnTeal

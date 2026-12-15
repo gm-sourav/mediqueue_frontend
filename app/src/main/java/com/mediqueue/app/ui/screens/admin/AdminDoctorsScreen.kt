@@ -40,6 +40,7 @@ import com.mediqueue.app.ui.components.AdminBottomBar
 import com.mediqueue.app.ui.components.AdminTab
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 data class AdminDoctor(
@@ -97,7 +98,7 @@ fun AdminDoctorsScreen(
                 }
                 Button(
                     onClick = onAddDoctor,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MediColors.Teal,
                         contentColor = MediColors.OnTeal
@@ -126,10 +127,11 @@ fun AdminDoctorsScreen(
 
 @Composable
 private fun DoctorRow(d: AdminDoctor, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

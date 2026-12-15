@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.MediFieldCard
 import com.mediqueue.app.ui.components.MediInput
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.launch
 
@@ -124,7 +125,7 @@ fun WritePrescriptionScreen(
                         }
                     },
                     enabled = !isSubmitting,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MediColors.Teal,
                         contentColor = MediColors.OnTeal,
@@ -318,6 +319,7 @@ private fun MedicineBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

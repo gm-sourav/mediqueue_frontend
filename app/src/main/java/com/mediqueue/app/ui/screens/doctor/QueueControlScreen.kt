@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -222,7 +223,7 @@ fun QueueControlScreen(
             Button(
                 onClick = onCallNext,
                 enabled = next != null && !isCalling,
-                shape = RoundedCornerShape(18.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MediColors.Teal,
                     contentColor = MediColors.OnTeal,
@@ -279,10 +280,11 @@ fun QueueControlScreen(
 
 @Composable
 private fun WaitingRow(e: QueueEntry, isNext: Boolean) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, if (isNext) MediColors.Teal else MediColors.Border, shape)
@@ -332,9 +334,10 @@ private fun WaitingRow(e: QueueEntry, isNext: Boolean) {
 
 @Composable
 private fun QcStat(icon: IconKind, label: String, value: String, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = modifier
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

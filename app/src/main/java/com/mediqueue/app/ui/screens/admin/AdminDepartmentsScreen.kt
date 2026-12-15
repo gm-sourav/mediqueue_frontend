@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,6 +46,7 @@ import com.mediqueue.app.ui.components.MediFieldCard
 import com.mediqueue.app.ui.components.MediInput
 import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.screens.patient.departmentGlyph
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 data class AdminDepartment(
@@ -61,8 +64,10 @@ fun AdminDepartmentsScreen(
     isSubmitting: Boolean,
     clearSignal: Int,
     onAdd: (name: String, icon: String) -> Unit,
-    onTabSelected: (AdminTab) -> Unit
+    onTabSelected: (AdminTab) -> Unit,
+    onDelete: (AdminDepartment) -> Unit = {}
 ) {
+    var pendingDelete by remember { mutableStateOf<AdminDepartment?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
     var icon by rememberSaveable { mutableStateOf("general") }
     var submitted by rememberSaveable { mutableStateOf(false) }
@@ -136,7 +141,7 @@ fun AdminDepartmentsScreen(
                         if (name.isNotBlank()) onAdd(name.trim(), icon)
                     },
                     enabled = !isSubmitting,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MediColors.Teal,
                         contentColor = MediColors.OnTeal
@@ -158,19 +163,42 @@ fun AdminDepartmentsScreen(
                 )
             }
             departments.forEach { d ->
-                DepartmentRow(d)
+                DepartmentRow(d, onDeleteClick = { pendingDelete = d })
                 Spacer(Modifier.height(12.dp))
             }
         }
     }
+
+    pendingDelete?.let { d ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.delete_department_title)) },
+            text = { Text(stringResource(R.string.delete_department_msg, d.name)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    pendingDelete = null
+                    onDelete(d)
+                }) {
+                    Text(stringResource(R.string.delete_department), color = MediColors.Danger)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.cancel_action))
+                }
+            },
+            containerColor = MediColors.Card
+        )
+    }
 }
 
 @Composable
-private fun DepartmentRow(d: AdminDepartment) {
-    val shape = RoundedCornerShape(16.dp)
+private fun DepartmentRow(d: AdminDepartment, onDeleteClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
@@ -193,6 +221,16 @@ private fun DepartmentRow(d: AdminDepartment) {
                 fontSize = 12.sp
             )
         }
+        Text(
+            text = stringResource(R.string.delete_department),
+            color = MediColors.Danger,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .clickable(onClick = onDeleteClick)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        )
     }
 }
 

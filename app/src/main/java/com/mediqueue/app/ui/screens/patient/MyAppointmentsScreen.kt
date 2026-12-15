@@ -45,6 +45,7 @@ import com.mediqueue.app.ui.components.PatientBottomBar
 import com.mediqueue.app.ui.components.PatientTab
 import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val ApptPendingBg = Color(0xFFE3F2F1)
@@ -238,7 +239,7 @@ private fun AppointmentCard(
     onCancel: () -> Unit,
     onDetails: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val pending = item.status == "PENDING"
     val canCancel = item.status == "CONFIRMED"
     val showActions = item.status != "PENDING"
@@ -246,6 +247,7 @@ private fun AppointmentCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

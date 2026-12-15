@@ -55,7 +55,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
 
-private val SlotAvailableBg = Color(0xFFE3F2F1)
+private val SlotAvailableBg = Color.White
 private val SlotBookedBg = Color(0xFFE4EBEC)
 
 /** hour = 0..23 of the slot start (used for Morning / Afternoon / Evening); -1 = unknown */
@@ -145,7 +145,7 @@ fun PickSlotScreen(
                         }
                     },
                     enabled = !isSubmitting,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selectedSlot != null) MediColors.Teal else MediColors.Teal.copy(alpha = 0.45f),
                         contentColor = MediColors.OnTeal,
@@ -362,7 +362,7 @@ private fun DateCard(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val empty = free == 0
     Column(
         modifier = Modifier
@@ -422,13 +422,23 @@ private fun SlotChip(
     val fg = when {
         slot.booked -> MediColors.Muted
         selected -> MediColors.OnTeal
-        else -> MediColors.Teal
+        else -> MediColors.Text
     }
+    val chipShape = RoundedCornerShape(50)
     Box(
         modifier = modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .height(44.dp)
+            .clip(chipShape)
             .background(bg)
+            .border(
+                1.dp,
+                when {
+                    slot.booked -> Color.Transparent
+                    selected -> MediColors.Teal
+                    else -> MediColors.Border
+                },
+                chipShape
+            )
             .then(if (slot.booked) Modifier else Modifier.clickable(onClick = onClick)),
         contentAlignment = Alignment.Center
     ) {

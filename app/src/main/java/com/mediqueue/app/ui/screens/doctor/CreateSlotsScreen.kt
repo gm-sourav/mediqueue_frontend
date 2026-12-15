@@ -55,6 +55,7 @@ import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.DoctorBottomBar
 import com.mediqueue.app.ui.components.DoctorTab
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -258,6 +259,7 @@ fun CreateSlotsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .softCardShadow(cardShape)
                     .clip(cardShape)
                     .background(MediColors.Card)
                     .border(1.dp, MediColors.Border, cardShape)
@@ -337,7 +339,7 @@ fun CreateSlotsScreen(
                     }
                 },
                 enabled = !isSubmitting,
-                shape = RoundedCornerShape(18.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MediColors.Teal,
                     contentColor = MediColors.OnTeal,
@@ -405,9 +407,10 @@ private fun DayChip(weekday: String, dayNumber: String, selected: Boolean, onCli
 
 @Composable
 private fun TimeCard(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = modifier
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

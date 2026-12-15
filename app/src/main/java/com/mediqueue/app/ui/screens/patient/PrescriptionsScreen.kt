@@ -1,6 +1,8 @@
 package com.mediqueue.app.ui.screens.patient
 
 import com.mediqueue.app.ui.components.IconKind
+import androidx.compose.foundation.layout.width
+import com.mediqueue.app.ui.components.DoctorAvatar
 import com.mediqueue.app.ui.components.MediIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +37,7 @@ import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.PatientBottomBar
 import com.mediqueue.app.ui.components.PatientTab
 import com.mediqueue.app.ui.components.localizedNumber
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val RxIconBg = Color(0xFFE6F3F2)
@@ -148,34 +151,44 @@ fun PrescriptionsScreen(
                     medText + " · " + resources.getQuantityString(R.plurals.notes_count, 1, localizedNumber(1))
                 } else medText
 
-                val shape = RoundedCornerShape(16.dp)
+                val shape = RoundedCornerShape(22.dp)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .softCardShadow(shape)
                         .clip(shape)
                         .background(MediColors.Card)
-                        .border(1.dp, MediColors.Border, shape)
+                        .border(1.dp, Color(0xFFE9F0F2), shape)
                         .clickable { onPrescriptionClick(p) }
-                        .padding(14.dp)
+                        .padding(16.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = (p.dateText + " · " + p.department).uppercase(locale),
-                            color = MediColors.Muted,
-                            fontSize = 11.sp,
-                            letterSpacing = 0.5.sp,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
+                        DoctorAvatar(name = p.doctorName, avatarSize = 52.dp, corner = 18.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                p.doctorName,
+                                color = MediColors.Text,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                text = (p.dateText + " · " + p.department).uppercase(locale),
+                                color = MediColors.Muted,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.5.sp
+                            )
+                        }
                         if (p.isNew) {
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
                                     .background(RxNewBg)
-                                    .padding(horizontal = 11.dp, vertical = 9.dp)
+                                    .padding(horizontal = 11.dp, vertical = 7.dp)
                             ) {
                                 Text(
                                     stringResource(R.string.new_badge),
@@ -186,29 +199,56 @@ fun PrescriptionsScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(if (p.isNew) 2.dp else 12.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text(
-                        p.doctorName,
+                        p.summary,
                         color = MediColors.Text,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 13.5.sp,
+                        lineHeight = 20.sp,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Text(p.summary, color = MediColors.Muted, fontSize = 13.sp)
+                    Spacer(Modifier.height(14.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(MediColors.Field)
+                    )
                     Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(countText, color = MediColors.Muted, fontSize = 13.sp)
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(RxIconBg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            MediIcon(IconKind.Pill, tint = MediColors.Teal, iconSize = 16.dp)
+                        }
+                        Spacer(Modifier.width(10.dp))
                         Text(
-                            text = stringResource(R.string.open_action) + " ›",
-                            color = MediColors.Teal,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                            countText,
+                            color = MediColors.Muted,
+                            fontSize = 12.5.sp,
+                            modifier = Modifier.weight(1f)
                         )
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MediColors.Teal)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.open_action) + " ›",
+                                color = MediColors.OnTeal,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(14.dp))

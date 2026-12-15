@@ -39,6 +39,7 @@ import com.mediqueue.app.ui.components.DoctorAvatar
 import com.mediqueue.app.ui.components.UserAvatar
 import com.mediqueue.app.ui.components.IconKind
 import com.mediqueue.app.ui.components.MediIcon
+import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
 private val LogoutRed = Color(0xFFC73B2E)
@@ -88,6 +89,7 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .softCardShadow(cardShape)
                 .clip(cardShape)
                 .background(MediColors.Card)
                 .border(1.dp, MediColors.Border, cardShape)
@@ -172,10 +174,11 @@ fun ProfileScreen(
 
 @Composable
 private fun ProfileMenuRow(icon: IconKind, text: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape)
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)

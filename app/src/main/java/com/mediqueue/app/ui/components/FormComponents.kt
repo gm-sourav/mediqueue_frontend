@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -74,15 +76,15 @@ fun MediFieldCard(
     errorText: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(14.dp)
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MediColors.Card)
-            .border(1.dp, if (error) MediColors.Danger else MediColors.Border, shape)
+            .background(MediColors.Field)
+            .border(1.dp, if (error) MediColors.Danger else Color.Transparent, shape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -164,3 +166,13 @@ fun MediInput(
         field(modifier.fillMaxWidth())
     }
 }
+
+
+/** Soft teal-tinted shadow used by cards (look only). Put it before .clip(shape). */
+fun Modifier.softCardShadow(shape: androidx.compose.ui.graphics.Shape): Modifier =
+    this.shadow(
+        elevation = 3.dp,
+        shape = shape,
+        ambientColor = Color(0x330A8A83),
+        spotColor = Color(0x330A8A83)
+    )
