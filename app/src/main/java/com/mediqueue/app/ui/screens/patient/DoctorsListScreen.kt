@@ -54,7 +54,7 @@ import com.mediqueue.app.ui.components.initialsOf
 import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.theme.MediColors
 
-private val AvatarBg = Color(0xFFE3F2F1)
+private val AvatarBg: Color get() = MediColors.TealTint
 
 data class DoctorItem(
     val id: Long,
@@ -209,7 +209,7 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
             )
             .clip(shape)
             .background(MediColors.Card)
-            .border(1.dp, Color(0xFFE9F0F2), shape)
+            .border(1.dp, MediColors.CardBorder, shape)
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {

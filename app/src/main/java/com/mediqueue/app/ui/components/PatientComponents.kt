@@ -54,14 +54,14 @@ fun initialsOf(name: String): String {
 }
 
 // ---------- Badges ----------
-val BadgeGreenBg = Color(0xFFDDF3E7)
-val BadgeGreenText = Color(0xFF1B8A57)
-private val BadgeAmberBg = Color(0xFFFFF1D2)
-private val BadgeAmberText = Color(0xFFA86A00)
-private val BadgeBlueBg = Color(0xFFE1EDFB)
-private val BadgeBlueText = Color(0xFF2468B5)
-private val BadgeRedBg = Color(0xFFFDE5E2)
-private val BadgeRedText = Color(0xFFC73B2E)
+val BadgeGreenBg: Color get() = MediColors.GreenBg
+val BadgeGreenText: Color get() = MediColors.GreenText
+private val BadgeAmberBg: Color get() = MediColors.AmberBg
+private val BadgeAmberText: Color get() = MediColors.AmberText
+private val BadgeBlueBg: Color get() = MediColors.BlueBg
+private val BadgeBlueText: Color get() = MediColors.BlueText
+private val BadgeRedBg: Color get() = MediColors.RedBg
+private val BadgeRedText: Color get() = MediColors.RedText
 
 @Composable
 fun MediBadge(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
@@ -100,7 +100,7 @@ fun PatientBottomBar(selected: PatientTab?, onSelect: (PatientTab) -> Unit) {
                 PatientTab.Home -> IconKind.Home
                 PatientTab.Doctors -> IconKind.Stethoscope
                 PatientTab.Bookings -> IconKind.Calendar
-                PatientTab.Profile -> IconKind.User
+                PatientTab.Profile -> IconKind.Menu
             },
             label = stringResource(
                 when (tab) {

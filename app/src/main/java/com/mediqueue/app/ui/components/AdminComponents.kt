@@ -18,7 +18,7 @@ fun AdminBottomBar(
                 AdminTab.Home -> IconKind.Home
                 AdminTab.Doctors -> IconKind.Stethoscope
                 AdminTab.Departments -> IconKind.Building
-                AdminTab.Profile -> IconKind.User
+                AdminTab.Profile -> IconKind.Menu
             },
             label = stringResource(
                 when (tab) {

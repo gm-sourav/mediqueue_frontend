@@ -18,7 +18,7 @@ fun DoctorBottomBar(
                 DoctorTab.Today -> IconKind.Home
                 DoctorTab.Slots -> IconKind.Clock
                 DoctorTab.Queue -> IconKind.Users
-                DoctorTab.Profile -> IconKind.User
+                DoctorTab.Profile -> IconKind.Menu
             },
             label = stringResource(
                 when (tab) {

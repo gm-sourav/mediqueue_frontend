@@ -48,7 +48,7 @@ import com.mediqueue.app.ui.components.MediInput
 import com.mediqueue.app.ui.components.MediPill
 import com.mediqueue.app.ui.theme.MediColors
 
-private val LinkLight = Color(0xFF5E7681)
+private val LinkLight: Color get() = MediColors.Muted
 private val PhoneRegex = Regex("^(\\+?88)?01[3-9]\\d{8}$")
 
 @Composable

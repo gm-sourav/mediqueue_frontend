@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -40,8 +42,8 @@ import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.delay
 
-private val ProgressCardBg = Color(0xFFEAF5F4)
-private val ProgressTrack = Color(0xFFD3E6E4)
+private val ProgressCardBg: Color get() = MediColors.TealTint
+private val ProgressTrack: Color get() = MediColors.Track
 
 data class LiveQueueInfo(
     val department: String,
@@ -51,7 +53,9 @@ data class LiveQueueInfo(
     val nowServing: Int,
     val waiting: Int,
     val progress: Float,       // 0f..1f
-    val minutesRemaining: Int
+    val minutesRemaining: Int,
+    val slotMinutes: Int = 10,                         // planned minutes per patient
+    val scheduledStart: java.time.LocalTime? = null    // my booked time
 )
 
 @Composable
@@ -72,6 +76,30 @@ fun LiveQueueScreen(
             latestRefresh()
         }
     }
+
+    // ---- Smart wait time: learn today's real pace from how fast the "now serving" token moves ----
+    var lastToken by remember { mutableIntStateOf(info.nowServing) }
+    var lastChangeMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var firstChangeSeen by remember { mutableStateOf(false) }
+    var paceMinutes by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(info.nowServing) {
+        if (info.nowServing != lastToken) {
+            val now = System.currentTimeMillis()
+            if (info.nowServing > lastToken && firstChangeSeen) {
+                val steps = (info.nowServing - lastToken).coerceAtLeast(1)
+                val mins = (now - lastChangeMs) / 60000f / steps
+                if (mins >= 0.3f) paceMinutes = paceMinutes?.let { it * 0.5f + mins * 0.5f } ?: mins
+            }
+            firstChangeSeen = true
+            lastToken = info.nowServing
+            lastChangeMs = now
+        }
+    }
+    val perPatient = paceMinutes?.let { 0.4f * info.slotMinutes + 0.6f * it.coerceIn(1f, 60f) }
+        ?: info.slotMinutes.toFloat()
+    val smartMinutes = Math.round(info.waiting * perPatient)
+    val eta = java.time.LocalTime.now().plusMinutes(smartMinutes.toLong())
+    val lateBy = info.scheduledStart?.let { java.time.Duration.between(it, eta).toMinutes().toInt() } ?: 0
 
     // "Updated X sec ago" counter, resets when new data arrives
     var secondsAgo by remember(info) { mutableIntStateOf(0) }
@@ -233,9 +261,42 @@ fun LiveQueueScreen(
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    stringResource(R.string.queue_minutes_remaining, localizedNumber(info.minutesRemaining)),
+                    stringResource(R.string.queue_minutes_remaining, localizedNumber(smartMinutes)),
                     color = MediColors.Muted,
                     fontSize = 12.sp
+                )
+                if (info.waiting == 0) {
+                    Spacer(Modifier.height(10.dp))
+                    StatusPill(stringResource(R.string.queue_next_up), MediColors.GreenBg, MediColors.GreenText)
+                } else {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.queue_eta, formatTime(eta, locale)),
+                        color = MediColors.Text,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    when {
+                        lateBy > 10 -> StatusPill(
+                            stringResource(R.string.queue_status_late, localizedNumber(lateBy)),
+                            MediColors.AmberBg, MediColors.AmberText
+                        )
+                        lateBy < -5 -> StatusPill(
+                            stringResource(R.string.queue_status_early),
+                            MediColors.GreenBg, MediColors.GreenText
+                        )
+                        else -> StatusPill(
+                            stringResource(R.string.queue_status_ontime),
+                            MediColors.GreenBg, MediColors.GreenText
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(if (paceMinutes != null) R.string.queue_pace_live else R.string.queue_pace_slot),
+                    color = MediColors.Muted,
+                    fontSize = 11.sp
                 )
             }
 
@@ -248,6 +309,18 @@ fun LiveQueueScreen(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+}
+
+@Composable
+private fun StatusPill(text: String, bg: Color, fg: Color) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(text, color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
     }
 }
 

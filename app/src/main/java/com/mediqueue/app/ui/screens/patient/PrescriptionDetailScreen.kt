@@ -38,9 +38,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.mediqueue.app.ui.theme.MediColors
 
-private val DxHeaderBg = Color(0xFFEAF5F4)
-private val DxNewBg = Color(0xFFDDF3E7)
-private val DxNewText = Color(0xFF1B8A57)
+private val DxHeaderBg: Color get() = MediColors.TealTint
+private val DxNewBg: Color get() = MediColors.GreenBg
+private val DxNewText: Color get() = MediColors.GreenText
 
 /** Ekta prescription er puro page: doctor, diagnosis, medicines, advice */
 @Composable
@@ -105,7 +105,7 @@ fun PrescriptionDetailScreen(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(MediColors.Card)
                             .padding(horizontal = 11.dp, vertical = 7.dp)
                     ) {
                         Text(

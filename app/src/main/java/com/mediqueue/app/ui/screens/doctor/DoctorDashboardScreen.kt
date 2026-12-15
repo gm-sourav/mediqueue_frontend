@@ -55,14 +55,14 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
 
-private val DocGreenBg = Color(0xFFDDF3E7)
-private val DocGreenText = Color(0xFF1B8A57)
-private val DocRedBg = Color(0xFFFDE5E2)
-private val DocRedText = Color(0xFFC73B2E)
-private val DocBlueBg = Color(0xFFE1EDFB)
-private val DocBlueText = Color(0xFF2468B5)
-private val DocAmberBg = Color(0xFFFFF1D6)
-private val DocAmberText = Color(0xFFB36B00)
+private val DocGreenBg: Color get() = MediColors.GreenBg
+private val DocGreenText: Color get() = MediColors.GreenText
+private val DocRedBg: Color get() = MediColors.RedBg
+private val DocRedText: Color get() = MediColors.RedText
+private val DocBlueBg: Color get() = MediColors.BlueBg
+private val DocBlueText: Color get() = MediColors.BlueText
+private val DocAmberBg: Color get() = MediColors.AmberBg
+private val DocAmberText: Color get() = MediColors.AmberText
 private val PatientTints = listOf(
     Color(0xFFD8F0EE), Color(0xFFDCE9FB), Color(0xFFFDE9D9), Color(0xFFEBE4FA), Color(0xFFFCE4EA)
 )
@@ -293,7 +293,7 @@ private fun ScheduleCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(MediColors.Card)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

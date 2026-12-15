@@ -48,14 +48,14 @@ import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val ApptPendingBg = Color(0xFFE3F2F1)
-private val ApptGreenBg = Color(0xFFDDF3E7)
-private val ApptGreenText = Color(0xFF1B8A57)
-private val ApptBlueBg = Color(0xFFE1EDFB)
-private val ApptBlueText = Color(0xFF2468B5)
-private val ApptRedBg = Color(0xFFFDE5E2)
-private val ApptRedText = Color(0xFFC73B2E)
-private val IconBoxBg = Color(0xFFE6F3F2)
+private val ApptPendingBg: Color get() = MediColors.TealTint
+private val ApptGreenBg: Color get() = MediColors.GreenBg
+private val ApptGreenText: Color get() = MediColors.GreenText
+private val ApptBlueBg: Color get() = MediColors.BlueBg
+private val ApptBlueText: Color get() = MediColors.BlueText
+private val ApptRedBg: Color get() = MediColors.RedBg
+private val ApptRedText: Color get() = MediColors.RedText
+private val IconBoxBg: Color get() = MediColors.TealTint
 
 /** status: PENDING / CONFIRMED / COMPLETED / CANCELLED / REJECTED */
 data class AppointmentItem(

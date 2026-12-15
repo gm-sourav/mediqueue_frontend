@@ -114,6 +114,36 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun updateDepartment(id: Long, name: String, icon: String, onDone: (success: Boolean, errorRes: Int?) -> Unit) {
+        if (isSubmitting) return
+        isSubmitting = true
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.updateDepartment(id, DepartmentRequest(name.trim(), icon))
+                if (res.isSuccessful) {
+                    fetchAll()
+                    onDone(true, null)
+                } else {
+                    if (res.code() == 401 || res.code() == 403) unauthorized = true
+                    onDone(
+                        false,
+                        when (res.code()) {
+                            409 -> R.string.error_department_exists
+                            in 400..499 -> R.string.error_department_update
+                            else -> R.string.error_generic
+                        }
+                    )
+                }
+            } catch (_: IOException) {
+                onDone(false, R.string.error_network)
+            } catch (_: Exception) {
+                onDone(false, R.string.error_generic)
+            } finally {
+                isSubmitting = false
+            }
+        }
+    }
+
     fun deleteDepartment(id: Long, onDone: (success: Boolean, errorRes: Int?) -> Unit) {
         if (isSubmitting) return
         isSubmitting = true

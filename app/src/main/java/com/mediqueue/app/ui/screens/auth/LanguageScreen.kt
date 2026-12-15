@@ -44,8 +44,8 @@ import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val BadgeBg = Color(0xFFDDF3E7)
-private val BadgeText = Color(0xFF1B8A57)
+private val BadgeBg: Color get() = MediColors.GreenBg
+private val BadgeText: Color get() = MediColors.GreenText
 
 @Composable
 fun LanguageScreen(onSaved: () -> Unit) {

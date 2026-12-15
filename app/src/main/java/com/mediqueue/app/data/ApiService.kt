@@ -109,6 +109,9 @@ interface ApiService {
     @POST("api/admin/departments")
     suspend fun createDepartment(@Body body: DepartmentRequest): Response<DepartmentDto>
 
+    @PUT("api/admin/departments/{id}")
+    suspend fun updateDepartment(@Path("id") id: Long, @Body body: DepartmentRequest): Response<Unit>
+
     @DELETE("api/admin/departments/{id}")
     suspend fun deleteDepartment(@Path("id") id: Long): Response<Unit>
 

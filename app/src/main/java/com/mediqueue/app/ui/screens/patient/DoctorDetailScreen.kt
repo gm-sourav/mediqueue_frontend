@@ -52,7 +52,7 @@ import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val AvatarBg = Color(0xFFE3F2F1)
+private val AvatarBg: Color get() = MediColors.TealTint
 
 data class DoctorDetail(
     val id: Long,
@@ -129,7 +129,7 @@ fun DoctorDetailScreen(
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(MediColors.Pill, Color.White)
+                        listOf(MediColors.Pill, MediColors.Card)
                     )
                 )
                 .padding(horizontal = 16.dp, vertical = 22.dp),
@@ -190,7 +190,7 @@ fun DoctorDetailScreen(
                 .softCardShadow(aboutShape)
                 .clip(aboutShape)
                 .background(MediColors.Card)
-                .border(1.dp, Color(0xFFE9F0F2), aboutShape)
+                .border(1.dp, MediColors.CardBorder, aboutShape)
                 .padding(16.dp)
         ) {
             Text(
@@ -277,7 +277,7 @@ fun DoctorDetailScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White)
+                .background(MediColors.Card)
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Button(

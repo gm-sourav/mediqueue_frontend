@@ -55,8 +55,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
 
-private val SlotAvailableBg = Color.White
-private val SlotBookedBg = Color(0xFFE4EBEC)
+private val SlotAvailableBg: Color get() = MediColors.Card
+private val SlotBookedBg: Color get() = MediColors.Disabled
 
 /** hour = 0..23 of the slot start (used for Morning / Afternoon / Evening); -1 = unknown */
 data class SlotItem(

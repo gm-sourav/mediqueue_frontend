@@ -59,9 +59,9 @@ import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.launch
 
-private val WpInfoBg = Color(0xFFEAF5F4)
-private val WpGreenBg = Color(0xFFDDF3E7)
-private val WpGreenText = Color(0xFF1B8A57)
+private val WpInfoBg: Color get() = MediColors.TealTint
+private val WpGreenBg: Color get() = MediColors.GreenBg
+private val WpGreenText: Color get() = MediColors.GreenText
 
 data class MedicineEntry(
     val id: Long,
@@ -229,7 +229,7 @@ fun WritePrescriptionScreen(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White)
+                        .background(MediColors.Card)
                         .padding(horizontal = 11.dp, vertical = 6.dp)
                 )
             }
@@ -334,10 +334,10 @@ private fun MedicineBlock(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(Color(0xFFEFE8FB)),
+                    .background(MediColors.PurpleTint),
                 contentAlignment = Alignment.Center
             ) {
-                MediIcon(IconKind.Pill, tint = Color(0xFF7A4FC9), iconSize = 18.dp)
+                MediIcon(IconKind.Pill, tint = MediColors.PurpleIcon, iconSize = 18.dp)
             }
             Spacer(Modifier.width(10.dp))
             Text(

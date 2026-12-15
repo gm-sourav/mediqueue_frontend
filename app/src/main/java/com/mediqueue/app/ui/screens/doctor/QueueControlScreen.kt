@@ -45,8 +45,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
 
-private val QcLiveBg = Color(0xFFDDF3E7)
-private val QcLiveText = Color(0xFF1B8A57)
+private val QcLiveBg: Color get() = MediColors.GreenBg
+private val QcLiveText: Color get() = MediColors.GreenText
 
 data class QueueEntry(
     val token: Int,
@@ -174,7 +174,7 @@ fun QueueControlScreen(
                     ) {
                         Text(
                             text = if (info.nowServingToken != null) "#" + localizedNumber(info.nowServingToken) else "—",
-                            color = MediColors.TealDark,
+                            color = MediColors.TealDeep,
                             fontSize = 30.sp,
                             fontWeight = FontWeight.Bold
                         )

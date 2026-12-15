@@ -210,7 +210,7 @@ private fun InitialsFill(name: String, size: Dp) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(MediColors.TealLight, MediColors.TealDark))),
+            .background(Brush.linearGradient(listOf(MediColors.TealLight, MediColors.TealDeep))),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -272,7 +272,7 @@ fun PhotoPickerAvatar(
                 )
             }
             if (busy) {
-                Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.6f)), Alignment.Center) {
+                Box(Modifier.fillMaxSize().background(MediColors.Card.copy(alpha = 0.6f)), Alignment.Center) {
                     androidx.compose.material3.CircularProgressIndicator(
                         modifier = Modifier.size(avatarSize * 0.3f),
                         strokeWidth = 2.dp,
@@ -287,7 +287,7 @@ fun PhotoPickerAvatar(
                 .align(Alignment.BottomEnd)
                 .clip(CircleShape)
                 .background(MediColors.Teal)
-                .border(2.dp, Color.White, CircleShape),
+                .border(2.dp, MediColors.Card, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             MediIcon(IconKind.Plus, tint = Color.White, iconSize = 14.dp, strokeWidth = 2.2f)

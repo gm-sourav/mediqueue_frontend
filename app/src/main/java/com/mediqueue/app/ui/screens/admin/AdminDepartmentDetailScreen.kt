@@ -2,6 +2,14 @@ package com.mediqueue.app.ui.screens.admin
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import com.mediqueue.app.ui.components.MediFieldCard
+import com.mediqueue.app.ui.components.MediInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,8 +56,12 @@ fun AdminDepartmentDetailScreen(
     department: AdminDepartment,
     isSubmitting: Boolean,
     onBack: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onSave: (name: String, icon: String) -> Unit = { _, _ -> }
 ) {
+    var name by rememberSaveable(department.id) { mutableStateOf(department.name) }
+    var icon by rememberSaveable(department.id) { mutableStateOf(department.icon.ifBlank { "general" }) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -93,7 +105,60 @@ fun AdminDepartmentDetailScreen(
             )
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
+        MediFieldCard(
+            label = stringResource(R.string.edit_department),
+            error = submitted && name.isBlank(),
+            errorText = stringResource(R.string.err_required)
+        ) {
+            MediInput(
+                value = name,
+                onValueChange = { name = it.take(60) },
+                hint = stringResource(R.string.admin_dept_name_hint),
+                imeAction = ImeAction.Done
+            )
+            Text(stringResource(R.string.admin_icon), color = MediColors.Muted, fontSize = 11.sp)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                iconOptions.forEach { option ->
+                    val selected = option == icon
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(
+                                2.dp,
+                                if (selected) MediColors.Teal else Color.Transparent,
+                                RoundedCornerShape(14.dp)
+                            )
+                            .padding(2.dp)
+                            .clickable { icon = option }
+                    ) {
+                        DepartmentIcon(icon = option, boxSize = 44.dp, corner = 12.dp)
+                    }
+                }
+            }
+            Button(
+                onClick = {
+                    submitted = true
+                    if (name.isNotBlank()) onSave(name.trim(), icon)
+                },
+                enabled = !isSubmitting,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MediColors.Teal,
+                    contentColor = MediColors.OnTeal
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Text(stringResource(R.string.save_changes), fontSize = 14.sp)
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
         val shape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier

@@ -60,7 +60,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-private val ProgressTrack = Color(0xFFD3E6E4)
+private val ProgressTrack: Color get() = MediColors.Track
 
 data class QueueInfo(
     val myToken: Int,
@@ -352,10 +352,10 @@ private fun PrescriptionsLink(onClick: () -> Unit) {
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFFEFE8FB)),
+                .background(MediColors.PurpleTint),
             contentAlignment = Alignment.Center
         ) {
-            MediIcon(IconKind.Pill, tint = Color(0xFF7A4FC9), iconSize = 22.dp)
+            MediIcon(IconKind.Pill, tint = MediColors.PurpleIcon, iconSize = 22.dp)
         }
         Spacer(Modifier.width(14.dp))
         Text(

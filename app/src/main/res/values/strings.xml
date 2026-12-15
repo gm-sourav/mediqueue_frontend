@@ -52,7 +52,7 @@
     <string name="preview_note">Numbers follow the selected language</string>
     <string name="save_language">Save language</string>
 
-    <string name="profile_pill">My account</string>
+    <string name="profile_pill">More</string>
     <string name="personal_details">Personal details</string>
     <string name="profile_language">Language · %1$s</string>
     <string name="help_support">Help and support</string>
@@ -77,7 +77,7 @@
     <string name="tab_home">Home</string>
     <string name="tab_doctors">Doctors</string>
     <string name="tab_bookings">Bookings</string>
-    <string name="tab_profile">Profile</string>
+    <string name="tab_profile">More</string>
     <string name="status_pending">Pending</string>
     <string name="status_confirmed">Confirmed</string>
     <string name="status_completed">Completed</string>
@@ -431,4 +431,27 @@
     <string name="error_department_delete">Couldn\'t delete the department.</string>
     <string name="delete_department_hint">Delete is only possible when the department has no doctors.</string>
     <string name="delete_department_blocked">This department still has doctors. Remove or delete them first, then you can delete it.</string>
+    <string name="theme_title">Choose your theme</string>
+    <string name="theme_subtitle">Changes apply right away.</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_system_desc">Follow your phone\'s setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_desc">Always use the light theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_desc">Always use the dark theme</string>
+    <string name="profile_theme">Theme · %1$s</string>
+    <string name="section_account">Account</string>
+    <string name="section_preferences">Preferences</string>
+    <string name="section_support">Support</string>
+    <string name="edit_department">Edit department</string>
+    <string name="admin_department_updated">Department updated.</string>
+    <string name="error_department_update">Couldn\'t update the department.</string>
+    <string name="error_department_exists">A department with this name already exists.</string>
+    <string name="queue_eta">Expected turn: %1$s</string>
+    <string name="queue_next_up">You\'re next!</string>
+    <string name="queue_status_ontime">On schedule</string>
+    <string name="queue_status_late">Running about %1$s min late</string>
+    <string name="queue_status_early">Running ahead of schedule</string>
+    <string name="queue_pace_live">Estimate uses today\'s live pace</string>
+    <string name="queue_pace_slot">Estimate uses the slot length</string>
 </resources>

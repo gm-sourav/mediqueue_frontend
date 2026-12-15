@@ -8,11 +8,22 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +66,7 @@ import com.mediqueue.app.ui.screens.auth.ProfileScreen
 import com.mediqueue.app.ui.screens.auth.ProfileWithBottomBar
 import com.mediqueue.app.ui.screens.auth.RegisterScreen
 import com.mediqueue.app.ui.screens.auth.SplashScreen
+import com.mediqueue.app.ui.screens.auth.ThemeScreen
 import com.mediqueue.app.ui.screens.auth.WelcomeScreen
 import com.mediqueue.app.ui.screens.doctor.CreateSlotsScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorAppointment
@@ -118,28 +130,103 @@ private fun doctorRouteFor(tab: DoctorTab): String = when (tab) {
     DoctorTab.Profile -> "profile"
 }
 
+// ---------- Screen transitions ----------
+// Main tabs crossfade (the new screen fades in over the old one, so the bottom bar never flickers),
+// pushing into a detail screen slides in from the right, going back slides it out.
+private val TAB_SCREENS = setOf(
+    "patient_home", "doctors", "my_appointments", "profile",
+    "doctor_dashboard", "create_slots", "queue_control",
+    "admin_home", "admin_doctors", "admin_departments"
+)
+private val AUTH_SCREENS = setOf("splash", "welcome", "login", "register", "forgot_password")
+
+private fun navTransition(from: String, to: String): ContentTransform {
+    // No animation around login/logout so old screens never linger on cleared data
+    if (from in AUTH_SCREENS || to in AUTH_SCREENS) {
+        return (EnterTransition.None togetherWith ExitTransition.None).apply { targetContentZIndex = 1f }
+    }
+    val fromTab = from in TAB_SCREENS
+    val toTab = to in TAB_SCREENS
+    return when {
+        fromTab && !toTab ->
+            (slideInHorizontally(tween(280)) { it / 5 } + fadeIn(tween(280)))
+                .togetherWith(ExitTransition.None)
+                .apply { targetContentZIndex = 1f }
+        !fromTab && toTab ->
+            fadeIn(tween(220))
+                .togetherWith(slideOutHorizontally(tween(260)) { it / 5 } + fadeOut(tween(260)))
+                .apply { targetContentZIndex = -1f }
+        else ->
+            fadeIn(tween(220)).togetherWith(ExitTransition.None)
+                .apply { targetContentZIndex = 1f }
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
 
+    private fun applyBars(dark: Boolean) {
+        val style = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+        else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
+    /** Ask the phone for its highest refresh rate (90/120 Hz) at the current resolution. */
+    private fun requestHighRefreshRate() {
+        try {
+            val d = display ?: return
+            val cur = d.mode
+            val best = d.supportedModes
+                .filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                .maxByOrNull { it.refreshRate } ?: return
+            if (best.refreshRate > cur.refreshRate) {
+                window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
+            }
+        } catch (_: Exception) {
+            // best effort only
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-        )
+        // Follow the phone's Light/Dark setting (activity is recreated when it changes)
+        ThemeHelper.load(this)
+        requestHighRefreshRate()
+        val systemDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        MediColors.isDark = when (ThemeHelper.mode) {
+            "dark" -> true
+            "light" -> false
+            else -> systemDark
+        }
+        applyBars(MediColors.isDark)
 
         setContent {
+            val dark = when (ThemeHelper.mode) {
+                "dark" -> true
+                "light" -> false
+                else -> systemDark
+            }
+            androidx.compose.runtime.SideEffect {
+                if (MediColors.isDark != dark) MediColors.isDark = dark
+                applyBars(dark)
+            }
             MaterialTheme(
-                colorScheme = lightColorScheme(
+                colorScheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
                     primary = MediColors.Teal,
                     onPrimary = MediColors.OnTeal,
                     secondary = MediColors.Teal,
                     background = MediColors.Bg,
                     surface = MediColors.Card,
+                    surfaceVariant = MediColors.Field,
+                    surfaceContainer = MediColors.Card,
+                    surfaceContainerHigh = MediColors.Card,
+                    outline = MediColors.Border,
                     onBackground = MediColors.Text,
-                    onSurface = MediColors.Text
+                    onSurface = MediColors.Text,
+                    onSurfaceVariant = MediColors.Muted
                 )
             ) {
                 Surface(
@@ -285,7 +372,7 @@ class MainActivity : ComponentActivity() {
                         enabled = screen !in listOf("splash", "welcome", "patient_home", "doctor_dashboard", "admin_home")
                     ) {
                         screen = when (screen) {
-                            "language", "personal_details", "help_support" -> "profile"
+                            "language", "theme", "personal_details", "help_support" -> "profile"
                             "profile" -> homeFor(ApiClient.session.role)
                             "departments", "my_appointments" -> "patient_home"
                             "doctors" -> "patient_home"
@@ -304,7 +391,13 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    when (screen) {
+                    AnimatedContent(
+                        targetState = screen,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = { navTransition(initialState, targetState) },
+                        label = "nav"
+                    ) { targetScreen ->
+                    when (targetScreen) {
                         "splash" -> SplashScreen(
                             onFinished = {
                                 screen = if (ApiClient.session.isLoggedIn) homeFor(ApiClient.session.role) else "welcome"
@@ -348,6 +441,8 @@ class MainActivity : ComponentActivity() {
 
                         "language" -> LanguageScreen(onSaved = { screen = "profile" })
 
+                        "theme" -> ThemeScreen()
+
                         "profile" -> ProfileWithBottomBar(
                             role = ApiClient.session.role,
                             onPatientTab = onPatientTab,
@@ -359,6 +454,7 @@ class MainActivity : ComponentActivity() {
                                 email = ApiClient.session.email,
                                 role = ApiClient.session.role ?: "",
                                 onLanguageClick = { screen = "language" },
+                                onThemeClick = { screen = "theme" },
                                 onPersonalDetailsClick = { screen = "personal_details" },
                                 onHelpClick = { screen = "help_support" },
                                 onLogout = {
@@ -605,6 +701,11 @@ class MainActivity : ComponentActivity() {
                                     ),
                                     isSubmitting = avm.isSubmitting,
                                     onBack = { screen = "admin_departments" },
+                                    onSave = { newName, newIcon ->
+                                        avm.updateDepartment(dep.id, newName, newIcon) { ok, err ->
+                                            if (ok) toast(R.string.admin_department_updated) else toast(err)
+                                        }
+                                    },
                                     onDelete = {
                                         avm.deleteDepartment(dep.id) { ok, err ->
                                             if (ok) {
@@ -959,6 +1060,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

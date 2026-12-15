@@ -56,7 +56,7 @@ data class AdminDepartment(
     val doctorCount: Int
 )
 
-private val iconOptions = listOf("general", "heart", "brain", "tooth", "eye", "child", "bone")
+internal val iconOptions = listOf("general", "heart", "brain", "tooth", "eye", "child", "bone")
 
 @Composable
 fun AdminDepartmentsScreen(

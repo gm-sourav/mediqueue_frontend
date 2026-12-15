@@ -40,9 +40,9 @@ import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val RxIconBg = Color(0xFFE6F3F2)
-private val RxNewBg = Color(0xFFDDF3E7)
-private val RxNewText = Color(0xFF1B8A57)
+private val RxIconBg: Color get() = MediColors.TealTint
+private val RxNewBg: Color get() = MediColors.GreenBg
+private val RxNewText: Color get() = MediColors.GreenText
 
 data class MedicineItem(
     val name: String,     // "Medicine A"
@@ -121,7 +121,7 @@ fun PrescriptionsScreen(
                         modifier = Modifier
                             .size(72.dp)
                             .clip(RoundedCornerShape(22.dp))
-                            .background(Color(0xFFE6F3F2)),
+                            .background(MediColors.TealTint),
                         contentAlignment = Alignment.Center
                     ) {
                         MediIcon(IconKind.Heart, tint = MediColors.Teal, iconSize = 34.dp)
@@ -158,7 +158,7 @@ fun PrescriptionsScreen(
                         .softCardShadow(shape)
                         .clip(shape)
                         .background(MediColors.Card)
-                        .border(1.dp, Color(0xFFE9F0F2), shape)
+                        .border(1.dp, MediColors.CardBorder, shape)
                         .clickable { onPrescriptionClick(p) }
                         .padding(16.dp)
                 ) {

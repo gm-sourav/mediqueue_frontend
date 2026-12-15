@@ -29,6 +29,8 @@ enum class IconKind(vararg val paths: String) {
     Home("M3 11.5L12 4l9 7.5", "M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"),
     Stethoscope("M6 3H5v6a4 4 0 0 0 8 0V3h-1", "M9 13v2a5 5 0 0 0 10 0v-2.5", "M19 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"),
     Calendar("M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M3 10h18", "M8 3v4", "M16 3v4", "M9 15.5l2 2 4-4"),
+    Menu("M4 7h16", "M4 12h16", "M4 17h16"),
+    Moon("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"),
     User("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 20.5a8 8 0 0 1 16 0"),
     Heart("M12 20.5C7 17 3.5 13.6 3.5 9.5A4.5 4.5 0 0 1 12 7.2 4.5 4.5 0 0 1 20.5 9.5c0 4.1-3.5 7.5-8.5 11z", "M7.5 12.5h2l1.5-2.5 2 4.5 1.5-2h2"),
     Brain("M12 4.5A3 3 0 0 0 6.5 6a3.2 3.2 0 0 0-1.8 4.6A3.4 3.4 0 0 0 6 16.6a3 3 0 0 0 6 2.9", "M12 4.5A3 3 0 0 1 17.5 6a3.2 3.2 0 0 1 1.8 4.6A3.4 3.4 0 0 1 18 16.6a3 3 0 0 1-6 2.9", "M12 4.5v15", "M9 10c1 0 2 .6 3 1.5", "M15 10c-1 0-2 .6-3 1.5"),
@@ -83,7 +85,7 @@ private class DeptStyle(val kind: IconKind, val bg: Color, val fg: Color)
 
 private fun deptStyle(icon: String?): DeptStyle {
     val key = icon.orEmpty().lowercase()
-    return when {
+    val s = when {
         "heart" in key || "cardio" in key ->
             DeptStyle(IconKind.Heart, Color(0xFFFDE8EA), Color(0xFFD6455D))
         "brain" in key || "neuro" in key ->
@@ -99,6 +101,8 @@ private fun deptStyle(icon: String?): DeptStyle {
         else ->
             DeptStyle(IconKind.Cross, Color(0xFFE2F4F3), Color(0xFF0A8A83))
     }
+    // dark mode: soft translucent tile in the icon's own colour instead of a bright pastel
+    return if (com.mediqueue.app.ui.theme.MediColors.isDark) DeptStyle(s.kind, s.fg.copy(alpha = 0.2f), s.fg) else s
 }
 
 @Composable
@@ -108,7 +112,7 @@ fun DepartmentIcon(
     boxSize: Dp = 44.dp,
     corner: Dp = 14.dp
 ) {
-    val style = remember(icon) { deptStyle(icon) }
+    val style = remember(icon, com.mediqueue.app.ui.theme.MediColors.isDark) { deptStyle(icon) }
     Box(
         modifier = modifier
             .size(boxSize)

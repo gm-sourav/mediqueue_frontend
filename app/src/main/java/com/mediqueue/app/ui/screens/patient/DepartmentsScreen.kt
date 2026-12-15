@@ -50,7 +50,7 @@ import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val IconBoxBg = Color(0xFFE3F2F1)
+private val IconBoxBg: Color get() = MediColors.TealTint
 
 data class Department(
     val id: Long,

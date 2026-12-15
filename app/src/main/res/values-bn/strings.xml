@@ -50,7 +50,7 @@
     <string name="preview_note">সংখ্যা নির্বাচিত ভাষা অনুসরণ করে</string>
     <string name="save_language">ভাষা সংরক্ষণ করুন</string>`
 
-    <string name="profile_pill">আমার অ্যাকাউন্ট</string>
+    <string name="profile_pill">আরও</string>
     <string name="personal_details">ব্যক্তিগত তথ্য</string>
     <string name="profile_language">ভাষা · %1$s</string>
     <string name="help_support">সাহায্য ও সহায়তা</string>
@@ -75,7 +75,7 @@
     <string name="tab_home">হোম</string>
     <string name="tab_doctors">ডাক্তার</string>
     <string name="tab_bookings">বুকিং</string>
-    <string name="tab_profile">প্রোফাইল</string>
+    <string name="tab_profile">আরও</string>
     <string name="status_pending">অপেক্ষমাণ</string>
     <string name="status_confirmed">নিশ্চিত</string>
     <string name="status_completed">সম্পন্ন</string>
@@ -423,4 +423,27 @@
     <string name="error_department_delete">বিভাগটি মোছা যায়নি।</string>
     <string name="delete_department_hint">বিভাগে কোনো ডাক্তার না থাকলেই মোছা যায়।</string>
     <string name="delete_department_blocked">এই বিভাগে এখনো ডাক্তার আছেন। আগে তাদের সরান বা মুছুন, তারপর বিভাগ মুছতে পারবেন।</string>
+    <string name="theme_title">থিম বেছে নিন</string>
+    <string name="theme_subtitle">পরিবর্তন সাথে সাথে কার্যকর হবে।</string>
+    <string name="theme_system">সিস্টেম ডিফল্ট</string>
+    <string name="theme_system_desc">ফোনের সেটিং অনুসরণ করবে</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_light_desc">সবসময় লাইট থিম ব্যবহার করবে</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="theme_dark_desc">সবসময় ডার্ক থিম ব্যবহার করবে</string>
+    <string name="profile_theme">থিম · %1$s</string>
+    <string name="section_account">অ্যাকাউন্ট</string>
+    <string name="section_preferences">পছন্দ</string>
+    <string name="section_support">সহায়তা</string>
+    <string name="edit_department">বিভাগ সম্পাদনা</string>
+    <string name="admin_department_updated">বিভাগ আপডেট হয়েছে।</string>
+    <string name="error_department_update">বিভাগ আপডেট করা যায়নি।</string>
+    <string name="error_department_exists">এই নামে আরেকটি বিভাগ আগে থেকেই আছে।</string>
+    <string name="queue_eta">আনুমানিক আপনার পালা: %1$s</string>
+    <string name="queue_next_up">এরপর আপনার পালা!</string>
+    <string name="queue_status_ontime">সময়মতো চলছে</string>
+    <string name="queue_status_late">প্রায় %1$s মিনিট দেরি হচ্ছে</string>
+    <string name="queue_status_early">নির্ধারিত সময়ের আগে চলছে</string>
+    <string name="queue_pace_live">আজকের বাস্তব গতির ভিত্তিতে অনুমান</string>
+    <string name="queue_pace_slot">স্লটের সময়ের ভিত্তিতে অনুমান</string>
 </resources>

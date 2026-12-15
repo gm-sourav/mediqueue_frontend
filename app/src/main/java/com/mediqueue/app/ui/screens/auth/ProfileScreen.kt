@@ -42,7 +42,7 @@ import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-private val LogoutRed = Color(0xFFC73B2E)
+private val LogoutRed: Color get() = MediColors.RedText
 
 @Composable
 fun ProfileScreen(
@@ -52,10 +52,19 @@ fun ProfileScreen(
     onLanguageClick: () -> Unit,
     onLogout: () -> Unit,
     onPersonalDetailsClick: () -> Unit = {},
-    onHelpClick: () -> Unit = {}
+    onHelpClick: () -> Unit = {},
+    onThemeClick: () -> Unit = {}
 ) {
     val isBangla = LocalConfiguration.current.locales[0].language == "bn"
     val languageName = stringResource(if (isBangla) R.string.lang_bangla else R.string.lang_english)
+
+    val themeName = stringResource(
+        when (com.mediqueue.app.ThemeHelper.mode) {
+            "light" -> R.string.theme_light
+            "dark" -> R.string.theme_dark
+            else -> R.string.theme_system
+        }
+    )
 
     val roleLabel = stringResource(
         when (role.uppercase()) {
@@ -130,12 +139,14 @@ fun ProfileScreen(
 
         Spacer(Modifier.height(20.dp))
 
+        SectionLabel(stringResource(R.string.section_account))
         ProfileMenuRow(
             icon = IconKind.User,
             text = stringResource(R.string.personal_details),
             onClick = onPersonalDetailsClick
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(18.dp))
+        SectionLabel(stringResource(R.string.section_preferences))
         ProfileMenuRow(
             icon = IconKind.Globe,
             text = stringResource(R.string.profile_language, languageName),
@@ -143,19 +154,26 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(10.dp))
         ProfileMenuRow(
+            icon = IconKind.Moon,
+            text = stringResource(R.string.profile_theme, themeName),
+            onClick = onThemeClick
+        )
+        Spacer(Modifier.height(18.dp))
+        SectionLabel(stringResource(R.string.section_support))
+        ProfileMenuRow(
             icon = IconKind.Help,
             text = stringResource(R.string.help_support),
             onClick = onHelpClick
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(22.dp))
         val logoutShape = RoundedCornerShape(18.dp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
                 .clip(logoutShape)
-                .background(Color(0xFFFDE5E2))
+                .background(MediColors.RedBg)
                 .clickable(onClick = onLogout),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
@@ -170,6 +188,18 @@ fun ProfileScreen(
             )
         }
     }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        color = MediColors.Muted,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 0.8.sp,
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+    )
 }
 
 @Composable

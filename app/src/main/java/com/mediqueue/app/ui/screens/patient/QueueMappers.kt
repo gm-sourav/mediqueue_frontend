@@ -48,6 +48,8 @@ fun AppointmentDto.toLiveQueueInfo(q: QueueDto, locale: Locale): LiveQueueInfo {
         nowServing = q.currentToken,
         waiting = ahead,
         progress = progressOf(my, q),
-        minutesRemaining = ahead * slotMinutes(this)
+        minutesRemaining = ahead * slotMinutes(this),
+        slotMinutes = slotMinutes(this),
+        scheduledStart = runCatching { LocalTime.parse(startTime) }.getOrNull()
     )
 }

@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mediqueue.app.ui.theme.MediColors
 
-private val ShimmerBase = Color(0xFFE4ECEF)
-private val ShimmerLight = Color(0xFFF3F8F9)
+private val ShimmerBase: Color get() = MediColors.ShimmerBase
+private val ShimmerLight: Color get() = MediColors.ShimmerLight
 
 /** A moving light band over a grey block: the "skeleton loading" look. */
 @Composable
