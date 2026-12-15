@@ -421,4 +421,6 @@
     <string name="admin_department_deleted">বিভাগ মুছে ফেলা হয়েছে।</string>
     <string name="error_department_has_doctors">এই বিভাগে এখনো ডাক্তার আছেন। আগে তাদের সরান বা মুছুন।</string>
     <string name="error_department_delete">বিভাগটি মোছা যায়নি।</string>
+    <string name="delete_department_hint">বিভাগে কোনো ডাক্তার না থাকলেই মোছা যায়।</string>
+    <string name="delete_department_blocked">এই বিভাগে এখনো ডাক্তার আছেন। আগে তাদের সরান বা মুছুন, তারপর বিভাগ মুছতে পারবেন।</string>
 </resources>

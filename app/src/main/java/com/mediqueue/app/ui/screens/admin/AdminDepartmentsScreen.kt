@@ -65,9 +65,8 @@ fun AdminDepartmentsScreen(
     clearSignal: Int,
     onAdd: (name: String, icon: String) -> Unit,
     onTabSelected: (AdminTab) -> Unit,
-    onDelete: (AdminDepartment) -> Unit = {}
+    onDepartmentClick: (AdminDepartment) -> Unit = {}
 ) {
-    var pendingDelete by remember { mutableStateOf<AdminDepartment?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
     var icon by rememberSaveable { mutableStateOf("general") }
     var submitted by rememberSaveable { mutableStateOf(false) }
@@ -163,37 +162,15 @@ fun AdminDepartmentsScreen(
                 )
             }
             departments.forEach { d ->
-                DepartmentRow(d, onDeleteClick = { pendingDelete = d })
+                DepartmentRow(d, onClick = { onDepartmentClick(d) })
                 Spacer(Modifier.height(12.dp))
             }
         }
     }
-
-    pendingDelete?.let { d ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.delete_department_title)) },
-            text = { Text(stringResource(R.string.delete_department_msg, d.name)) },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    pendingDelete = null
-                    onDelete(d)
-                }) {
-                    Text(stringResource(R.string.delete_department), color = MediColors.Danger)
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(R.string.cancel_action))
-                }
-            },
-            containerColor = MediColors.Card
-        )
-    }
 }
 
 @Composable
-private fun DepartmentRow(d: AdminDepartment, onDeleteClick: () -> Unit) {
+private fun DepartmentRow(d: AdminDepartment, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
@@ -202,6 +179,7 @@ private fun DepartmentRow(d: AdminDepartment, onDeleteClick: () -> Unit) {
             .clip(shape)
             .background(MediColors.Card)
             .border(1.dp, MediColors.Border, shape)
+            .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -222,14 +200,9 @@ private fun DepartmentRow(d: AdminDepartment, onDeleteClick: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.delete_department),
-            color = MediColors.Danger,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .clickable(onClick = onDeleteClick)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+            text = "›",
+            color = MediColors.Muted,
+            fontSize = 22.sp
         )
     }
 }

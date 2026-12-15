@@ -39,6 +39,7 @@ import com.mediqueue.app.ui.components.PatientTab
 import com.mediqueue.app.ui.screens.admin.AddDoctorScreen
 import com.mediqueue.app.ui.screens.admin.AdminDashboardScreen
 import com.mediqueue.app.ui.screens.admin.AdminDepartment
+import com.mediqueue.app.ui.screens.admin.AdminDepartmentDetailScreen
 import com.mediqueue.app.ui.screens.admin.AdminDepartmentsScreen
 import com.mediqueue.app.ui.screens.admin.AdminDoctor
 import com.mediqueue.app.ui.screens.admin.AdminDoctorsScreen
@@ -180,6 +181,7 @@ class MainActivity : ComponentActivity() {
                     var selectedDepartment by rememberSaveable { mutableStateOf("") }
                     var selectedDepartmentId by rememberSaveable { mutableLongStateOf(0L) }
                     var editingDoctorId by rememberSaveable { mutableLongStateOf(-1L) }
+                    var editingDepartmentId by rememberSaveable { mutableLongStateOf(-1L) }
                     // Doctors tab always opens with "All" selected
                     val onPatientTab: (PatientTab) -> Unit = { tab ->
                         if (tab == PatientTab.Doctors && screen != "doctors") {
@@ -240,11 +242,12 @@ class MainActivity : ComponentActivity() {
                                 pvm.load()
                                 avm.load()
                             }
-                            "admin_doctors", "admin_departments", "add_doctor", "edit_doctor" -> avm.load()
+                            "admin_doctors", "admin_departments", "department_detail", "add_doctor", "edit_doctor" -> avm.load()
                         }
                     }
 
-
+                    // Appointment reminders: ask notification permission once on Home, and
+                    // (re)schedule a reminder for every upcoming appointment whenever the list loads
                     val notifLauncher = rememberLauncherForActivityResult(
                         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
                     ) { }
@@ -294,6 +297,7 @@ class MainActivity : ComponentActivity() {
                             "create_slots", "queue_control", "write_prescription" -> "doctor_dashboard"
                             "add_doctor", "edit_doctor" -> "admin_doctors"
                             "admin_doctors", "admin_departments" -> "admin_home"
+                            "department_detail" -> "admin_departments"
                             "register" -> "login"
                             "login" -> "welcome"
                             else -> "login"
@@ -579,12 +583,38 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     },
-                                    onDelete = { dep ->
-                                        avm.deleteDepartment(dep.id) { ok, err ->
-                                            if (ok) toast(R.string.admin_department_deleted) else toast(err)
-                                        }
+                                    onDepartmentClick = { dep ->
+                                        editingDepartmentId = dep.id
+                                        screen = "department_detail"
                                     },
                                     onTabSelected = { screen = adminRouteFor(it) }
+                                )
+                            }
+                        }
+
+                        "department_detail" -> {
+                            val deps = avm.departments
+                            val dep = deps?.firstOrNull { it.id == editingDepartmentId }
+                            if (deps == null || dep == null) {
+                                LoadOrError(avm.errorRes) { reload++ }
+                            } else {
+                                AdminDepartmentDetailScreen(
+                                    department = AdminDepartment(
+                                        dep.id, dep.name, dep.icon.orEmpty(),
+                                        avm.doctors.orEmpty().count { it.departmentId == dep.id }
+                                    ),
+                                    isSubmitting = avm.isSubmitting,
+                                    onBack = { screen = "admin_departments" },
+                                    onDelete = {
+                                        avm.deleteDepartment(dep.id) { ok, err ->
+                                            if (ok) {
+                                                toast(R.string.admin_department_deleted)
+                                                screen = "admin_departments"
+                                            } else {
+                                                toast(err)
+                                            }
+                                        }
+                                    }
                                 )
                             }
                         }

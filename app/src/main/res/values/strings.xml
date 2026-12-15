@@ -429,4 +429,6 @@
     <string name="admin_department_deleted">Department deleted.</string>
     <string name="error_department_has_doctors">This department still has doctors. Move or delete them first.</string>
     <string name="error_department_delete">Couldn\'t delete the department.</string>
+    <string name="delete_department_hint">Delete is only possible when the department has no doctors.</string>
+    <string name="delete_department_blocked">This department still has doctors. Remove or delete them first, then you can delete it.</string>
 </resources>
