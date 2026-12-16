@@ -67,7 +67,8 @@ data class AppointmentItem(
     val whenLabel: String,   // "Today", "Nov 5"
     val time: String,        // "10:30 AM"
     val date: String,        // "Nov 2"
-    val fee: Int
+    val fee: Int,
+    val inProgress: Boolean = false   // doctor already reached my token: cannot cancel any more
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -241,7 +242,7 @@ private fun AppointmentCard(
 ) {
     val shape = RoundedCornerShape(20.dp)
     val pending = item.status == "PENDING"
-    val canCancel = item.status == "CONFIRMED"
+    val canCancel = item.status == "CONFIRMED" && !item.inProgress
     val showActions = item.status != "PENDING"
 
     Column(

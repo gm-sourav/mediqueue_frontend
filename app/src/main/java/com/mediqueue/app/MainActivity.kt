@@ -313,7 +313,7 @@ class MainActivity : ComponentActivity() {
                             "live_queue" -> vm.loadHome()
                             "personal_details" -> pvm.load()
                             "my_appointments" -> {
-                                vm.loadAppointments()
+                                vm.loadHome()
                                 vm.loadPrescriptions()
                             }
                             "prescriptions", "prescription_detail" -> {
@@ -866,6 +866,13 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "my_appointments" -> {
+                            // keep statuses fresh (doctor may confirm / start / complete while this is open)
+                            LaunchedEffect(Unit) {
+                                while (true) {
+                                    kotlinx.coroutines.delay(15_000L)
+                                    vm.loadHome()
+                                }
+                            }
                             val list = vm.appointments
                             if (list == null) {
                                 LoadOrError(vm.errorRes, skeleton = true) { reload++ }
@@ -880,7 +887,10 @@ class MainActivity : ComponentActivity() {
                                         vm.clearDoctors()
                                         screen = "doctors"
                                     },
-                                    appointments = list.toItems(fees, today, todayWord, tomorrowWord, locale),
+                                    appointments = list.toItems(
+                                        fees, today, todayWord, tomorrowWord, locale,
+                                        servedUpTo = vm.queue?.let { q -> vm.activeAppointment?.let { it.id to q.currentToken } }
+                                    ),
                                     onCancel = { item ->
                                         vm.cancel(item.id) { ok, err ->
                                             Toast.makeText(

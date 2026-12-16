@@ -91,7 +91,8 @@ fun List<AppointmentDto>.toItems(
     today: LocalDate,
     todayWord: String,
     tomorrowWord: String,
-    locale: Locale
+    locale: Locale,
+    servedUpTo: Pair<Long, Int>? = null   // (active appointment id, token the doctor is serving now)
 ): List<AppointmentItem> {
     val up = filter { isUpcoming(it.status) }
         .sortedWith(compareBy({ it.slotDate }, { it.startTime }))
@@ -108,7 +109,9 @@ fun List<AppointmentDto>.toItems(
             dayLabel(d, today, todayWord, tomorrowWord, locale, "MMM d"),
             formatTime(a.startTime, locale),
             d.format(fmt("MMM d", locale)),
-            fees[a.doctorId] ?: 0
+            fees[a.doctorId] ?: 0,
+            inProgress = servedUpTo != null && a.id == servedUpTo.first &&
+                a.tokenNo != null && servedUpTo.second >= a.tokenNo
         )
     }
 }
