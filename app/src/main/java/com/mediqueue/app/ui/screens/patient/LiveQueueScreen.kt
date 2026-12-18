@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.patient
 
+import com.mediqueue.app.ui.components.MediRefreshSimple
+import androidx.compose.foundation.layout.fillMaxSize
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -111,9 +114,10 @@ fun LiveQueueScreen(
     }
 
     Scaffold(containerColor = MediColors.Bg) { pad ->
+        MediRefreshSimple(onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
@@ -308,6 +312,7 @@ fun LiveQueueScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
         }
     }
 }

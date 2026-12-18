@@ -3,6 +3,8 @@ package com.mediqueue.app.ui.screens.patient
 import com.mediqueue.app.data.AppointmentDto
 import com.mediqueue.app.data.DepartmentDto
 import com.mediqueue.app.data.DoctorDto
+import com.mediqueue.app.data.DoctorRatingDto
+import com.mediqueue.app.data.DoctorReviewDto
 import com.mediqueue.app.data.SlotDto
 import java.time.LocalDate
 import java.time.LocalTime
@@ -50,10 +52,23 @@ fun departmentGlyph(icon: String?): String = icon?.lowercase()?.ifBlank { null }
 fun DepartmentDto.toUi(doctorCount: Int): Department =
     Department(id, name, doctorCount, departmentGlyph(icon ?: name))
 
-fun DoctorDto.toItem(nextSlot: String?, availableToday: Boolean): DoctorItem =
-    DoctorItem(id, name, experienceYears, departmentName, fee.toInt(), nextSlot, availableToday)
+fun DoctorDto.toItem(
+    nextSlot: String?,
+    availableToday: Boolean,
+    rating: DoctorRatingDto? = null
+): DoctorItem =
+    DoctorItem(
+        id, name, experienceYears, departmentName, fee.toInt(), nextSlot, availableToday,
+        rating = rating?.average ?: 0.0,
+        ratingCount = rating?.count?.toInt() ?: 0
+    )
 
-fun DoctorDto.toDetail(nextSlots: List<String>, availableToday: Boolean): DoctorDetail =
+fun DoctorDto.toDetail(
+    nextSlots: List<String>,
+    availableToday: Boolean,
+    rating: DoctorRatingDto? = null,
+    reviews: List<DoctorReviewDto>? = null
+): DoctorDetail =
     DoctorDetail(
         id = id,
         name = name,
@@ -61,7 +76,12 @@ fun DoctorDto.toDetail(nextSlots: List<String>, availableToday: Boolean): Doctor
         department = departmentName,
         experienceYears = experienceYears,
         fee = fee.toInt(),
-        rating = 0.0,                 // backend e rating nai
+        rating = rating?.average ?: 0.0,
+        ratingCount = rating?.count?.toInt() ?: 0,
+        reviews = reviews.orEmpty().map {
+            ReviewItem(it.rating, it.comment.orEmpty(), it.patientName.orEmpty(), it.createdAt.take(10))
+        },
+        reviewsLoading = reviews == null,
         about = bio.orEmpty(),
         availableToday = availableToday,
         nextSlots = nextSlots
@@ -92,7 +112,8 @@ fun List<AppointmentDto>.toItems(
     todayWord: String,
     tomorrowWord: String,
     locale: Locale,
-    servedUpTo: Pair<Long, Int>? = null   // (active appointment id, token the doctor is serving now)
+    servedUpTo: Pair<Long, Int>? = null,  // (active appointment id, token the doctor is serving now)
+    myReviews: Map<Long, Int> = emptyMap()
 ): List<AppointmentItem> {
     val up = filter { isUpcoming(it.status) }
         .sortedWith(compareBy({ it.slotDate }, { it.startTime }))
@@ -111,7 +132,8 @@ fun List<AppointmentDto>.toItems(
             d.format(fmt("MMM d", locale)),
             fees[a.doctorId] ?: 0,
             inProgress = servedUpTo != null && a.id == servedUpTo.first &&
-                a.tokenNo != null && servedUpTo.second >= a.tokenNo
+                a.tokenNo != null && servedUpTo.second >= a.tokenNo,
+            myRating = myReviews[a.id]
         )
     }
 }

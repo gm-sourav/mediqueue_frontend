@@ -64,8 +64,10 @@ data class DoctorDetail(
     val about: String,
     val availableToday: Boolean,
     val nextSlots: List<String>,
-    // Backend has no rating, so it is no longer shown. Kept only so old callers still compile.
-    val rating: Double = 0.0
+    val rating: Double = 0.0,
+    val ratingCount: Int = 0,
+    val reviews: List<ReviewItem> = emptyList(),
+    val reviewsLoading: Boolean = false
 )
 
 @Composable
@@ -206,6 +208,21 @@ fun DoctorDetailScreen(
                 fontSize = 13.sp,
                 lineHeight = 20.sp
             )
+        }
+
+        // Patient reviews
+        Spacer(Modifier.height(16.dp))
+        val reviewShape = RoundedCornerShape(20.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .softCardShadow(reviewShape)
+                .clip(reviewShape)
+                .background(MediColors.Card)
+                .border(1.dp, MediColors.CardBorder, reviewShape)
+                .padding(16.dp)
+        ) {
+            ReviewsBlock(doctor)
         }
 
         // Next available

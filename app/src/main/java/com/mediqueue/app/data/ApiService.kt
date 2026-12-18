@@ -81,6 +81,10 @@ interface ApiService {
     @GET("api/doctor/appointments")
     suspend fun getDoctorAppointments(@Query("date") date: String): Response<List<AppointmentDto>>
 
+    /** Doctor's inbox: all PENDING requests from today onward */
+    @GET("api/doctor/requests")
+    suspend fun getDoctorRequests(): Response<List<AppointmentDto>>
+
     @PUT("api/doctor/appointments/{id}/confirm")
     suspend fun confirmAppointment(@Path("id") id: Long): Response<AppointmentDto>
 
@@ -140,4 +144,17 @@ interface ApiService {
     @Multipart
     @POST("api/admin/doctors/{id}/photo")
     suspend fun uploadDoctorPhoto(@Path("id") id: Long, @Part file: MultipartBody.Part): Response<DoctorDto>
+
+    // ---- doctor ratings ----
+    @POST("api/patient/appointments/{id}/review")
+    suspend fun submitReview(@Path("id") id: Long, @Body body: ReviewRequest): Response<Unit>
+
+    @GET("api/patient/reviews")
+    suspend fun getMyReviews(): Response<List<MyReviewDto>>
+
+    @GET("api/doctors/ratings")
+    suspend fun getDoctorRatings(): Response<List<DoctorRatingDto>>
+
+    @GET("api/doctors/{id}/reviews")
+    suspend fun getDoctorReviews(@Path("id") id: Long): Response<List<DoctorReviewDto>>
 }

@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.patient
 
+import com.mediqueue.app.ui.components.MediRefresh
+import androidx.compose.foundation.layout.PaddingValues
+
 import com.mediqueue.app.ui.components.IconKind
 import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.components.DoctorAvatar
@@ -28,6 +31,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,7 +72,8 @@ data class AppointmentItem(
     val time: String,        // "10:30 AM"
     val date: String,        // "Nov 2"
     val fee: Int,
-    val inProgress: Boolean = false   // doctor already reached my token: cannot cancel any more
+    val inProgress: Boolean = false,  // doctor already reached my token: cannot cancel any more
+    val myRating: Int? = null         // stars I gave (COMPLETED only)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,8 +85,20 @@ fun MyAppointmentsScreen(
     onTabSelected: (PatientTab) -> Unit,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
-    onBookClick: () -> Unit = {}
+    onBookClick: () -> Unit = {},
+    onRate: (AppointmentItem, Int, String) -> Unit = { _, _, _ -> }
 ) {
+    var rateTarget by remember { mutableStateOf<AppointmentItem?>(null) }
+    rateTarget?.let { t ->
+        RateDialog(
+            doctorName = t.doctorName,
+            onDismiss = { rateTarget = null },
+            onSubmit = { stars, comment ->
+                onRate(t, stars, comment)
+                rateTarget = null
+            }
+        )
+    }
     var showPast by rememberSaveable { mutableStateOf(false) }
 
     val shown = appointments.filter {
@@ -93,12 +110,18 @@ fun MyAppointmentsScreen(
         containerColor = MediColors.Bg,
         bottomBar = { PatientBottomBar(selected = PatientTab.Bookings, onSelect = onTabSelected) }
     ) { pad ->
-        Column(
-            modifier = Modifier
-                .padding(pad)
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
+        MediRefresh(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.padding(pad).fillMaxSize()
         ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item(key = "header") {
+                    Column {
             Spacer(Modifier.height(20.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -131,33 +154,21 @@ fun MyAppointmentsScreen(
                 TabPill(stringResource(R.string.tab_past), showPast) { showPast = true }
             }
 
-            Spacer(Modifier.height(16.dp))
-            PullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize()
-            ) {
+            Spacer(Modifier.height(2.dp))
+                    }
+                }
                 if (shown.isEmpty()) {
-                    // scrollable so pull-to-refresh also works on the empty state
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        item {
-                            EmptyAppointments(showPast = showPast, onBookClick = onBookClick)
-                        }
-                    }
+                    item { EmptyAppointments(showPast = showPast, onBookClick = onBookClick) }
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        items(shown, key = { it.id }) { item ->
-                            AppointmentCard(
-                                item = item,
-                                onCancel = { onCancel(item) },
-                                onDetails = { onDetailsClick(item) }
-                            )
-                        }
-                        item { Spacer(Modifier.height(8.dp)) }
+                    items(shown, key = { it.id }) { item ->
+                        AppointmentCard(
+                            item = item,
+                            onCancel = { onCancel(item) },
+                            onDetails = { onDetailsClick(item) },
+                            onRate = { rateTarget = item }
+                        )
                     }
+                    item { Spacer(Modifier.height(8.dp)) }
                 }
             }
         }
@@ -238,7 +249,8 @@ private fun TabPill(text: String, selected: Boolean, onClick: () -> Unit) {
 private fun AppointmentCard(
     item: AppointmentItem,
     onCancel: () -> Unit,
-    onDetails: () -> Unit
+    onDetails: () -> Unit,
+    onRate: () -> Unit = {}
 ) {
     val shape = RoundedCornerShape(20.dp)
     val pending = item.status == "PENDING"
@@ -321,6 +333,33 @@ private fun AppointmentCard(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
+                    }
+                } else if (item.status == "COMPLETED") {
+                    if (item.myRating != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            StarsText(item.myRating, 14)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                stringResource(R.string.you_rated),
+                                color = MediColors.Muted,
+                                fontSize = 12.sp
+                            )
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MediColors.AmberBg)
+                                .clickable(onClick = onRate)
+                                .padding(horizontal = 14.dp, vertical = 11.dp)
+                        ) {
+                            Text(
+                                "★ " + stringResource(R.string.rate_visit),
+                                color = MediColors.AmberText,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 } else {
                     Spacer(Modifier.width(1.dp))

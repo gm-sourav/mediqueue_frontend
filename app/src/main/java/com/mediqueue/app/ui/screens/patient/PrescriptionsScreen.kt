@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.patient
 
+import com.mediqueue.app.ui.components.MediRefresh
+import androidx.compose.foundation.layout.fillMaxSize
+
 import com.mediqueue.app.ui.components.IconKind
 import androidx.compose.foundation.layout.width
 import com.mediqueue.app.ui.components.DoctorAvatar
@@ -65,7 +68,9 @@ data class PrescriptionItem(
 fun PrescriptionsScreen(
     prescriptions: List<PrescriptionItem>,
     onPrescriptionClick: (PrescriptionItem) -> Unit,
-    onTabSelected: (PatientTab) -> Unit
+    onTabSelected: (PatientTab) -> Unit,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {}
 ) {
     val locale = LocalContext.current.resources.configuration.locales[0]
     val resources = LocalContext.current.resources
@@ -74,9 +79,10 @@ fun PrescriptionsScreen(
         containerColor = MediColors.Bg,
         bottomBar = { PatientBottomBar(selected = PatientTab.Home, onSelect = onTabSelected) }
     ) { pad ->
+        MediRefresh(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
@@ -255,6 +261,7 @@ fun PrescriptionsScreen(
             }
 
             Spacer(Modifier.height(8.dp))
+        }
         }
     }
 }

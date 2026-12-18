@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.admin
 
+import com.mediqueue.app.ui.components.MediRefreshSimple
+import androidx.compose.foundation.layout.fillMaxSize
+
 import com.mediqueue.app.ui.components.DoctorAvatar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,16 +65,17 @@ fun AdminDoctorsScreen(
     doctors: List<AdminDoctor>,
     onAddDoctor: () -> Unit,
     onDoctorClick: (AdminDoctor) -> Unit = {},
-    onTabSelected: (AdminTab) -> Unit
+    onTabSelected: (AdminTab) -> Unit,
+    onRefresh: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MediColors.Bg,
         bottomBar = { AdminBottomBar(selected = AdminTab.Doctors, onSelect = onTabSelected) }
     ) { pad ->
+        MediRefreshSimple(onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
-
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
@@ -121,6 +125,7 @@ fun AdminDoctorsScreen(
                 DoctorRow(d) { onDoctorClick(d) }
                 Spacer(Modifier.height(12.dp))
             }
+        }
         }
     }
 }

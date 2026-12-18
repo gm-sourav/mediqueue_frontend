@@ -28,6 +28,10 @@ class DoctorViewModel : ViewModel() {
     var appointments by mutableStateOf<List<AppointmentDto>?>(null)
         private set
 
+    /** Requests inbox: all PENDING appointments from today onward. null = not loaded / error */
+    var requests by mutableStateOf<List<AppointmentDto>?>(null)
+        private set
+
     /** Queue screen */
     var queue by mutableStateOf<QueueDto?>(null)
         private set
@@ -70,6 +74,7 @@ class DoctorViewModel : ViewModel() {
 
     fun reset() {
         appointments = null
+        requests = null
         queue = null
         queueAppointments = null
         myDepartment = ""
@@ -96,6 +101,24 @@ class DoctorViewModel : ViewModel() {
         }
     }
 
+    /** Pull-to-refresh: reload the current day without blanking the list. */
+    fun refreshAppointments() {
+        val date = currentDate
+        viewModelScope.launch {
+            val list = call { ApiClient.api.getDoctorAppointments(date.toString()) }
+            if (date == currentDate && list != null) appointments = list
+        }
+    }
+
+    /** clear = false: keep the old list on screen while the new one loads (banner count, pull-to-refresh) */
+    fun loadRequests(clear: Boolean = true) {
+        if (clear) requests = null
+        viewModelScope.launch {
+            val list = call { ApiClient.api.getDoctorRequests() }
+            if (list != null) requests = list
+        }
+    }
+
     fun act(id: Long, action: DoctorAction, onDone: (success: Boolean, errorRes: Int?) -> Unit) {
         viewModelScope.launch {
             try {
@@ -107,7 +130,12 @@ class DoctorViewModel : ViewModel() {
                 val updated = res.body()
                 if (res.isSuccessful && updated != null) {
                     appointments = appointments?.map { if (it.id == updated.id) updated else it }
+                    if (action != DoctorAction.COMPLETE) {
+                        requests = requests?.filterNot { it.id == updated.id }
+                    }
                     onDone(true, null)
+                    // confirming can renumber other tokens of that day, so reload today's list quietly
+                    if (action == DoctorAction.CONFIRM) refreshAppointments()
                 } else {
                     if (res.code() == 401 || res.code() == 403) unauthorized = true
                     // status bodle gele (409) list ta notun kore anbo
@@ -115,7 +143,10 @@ class DoctorViewModel : ViewModel() {
                     call { ApiClient.api.getDoctorAppointments(date.toString()) }?.let {
                         if (date == currentDate) appointments = it
                     }
-                    onDone(false, R.string.error_generic)
+                    call { ApiClient.api.getDoctorRequests() }?.let { requests = it }
+                    val expired = action == DoctorAction.CONFIRM && res.code() == 409 &&
+                        (res.errorBody()?.string() ?: "").contains("already passed")
+                    onDone(false, if (expired) R.string.error_slot_passed else R.string.error_generic)
                 }
             } catch (_: IOException) {
                 onDone(false, R.string.error_network)

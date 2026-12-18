@@ -446,4 +446,28 @@
     <string name="queue_status_early">নির্ধারিত সময়ের আগে চলছে</string>
     <string name="queue_pace_live">আজকের বাস্তব গতির ভিত্তিতে অনুমান</string>
     <string name="queue_pace_slot">স্লটের সময়ের ভিত্তিতে অনুমান</string>
+    <string name="rate_visit">ভিজিট রেটিং দিন</string>
+    <string name="rate_your_visit">আপনার ভিজিট রেটিং দিন</string>
+    <string name="you_rated">আপনার রেটিং</string>
+    <string name="review_hint">মন্তব্য লিখুন (ঐচ্ছিক)</string>
+    <string name="review_submit">জমা দিন</string>
+    <string name="review_cancel">বাতিল</string>
+    <string name="patient_reviews">রোগীদের রিভিউ</string>
+    <string name="no_reviews_yet">এখনও কোনো রিভিউ নেই</string>
+    <string name="reviews_loading">লোড হচ্ছে…</string>
+    <string name="review_thanks">আপনার মতামতের জন্য ধন্যবাদ!</string>
+    <string name="error_review_conflict">আপনি এই ভিজিটে ইতিমধ্যে রেটিং দিয়েছেন, অথবা ভিজিট এখনও শেষ হয়নি।</string>
+    <string name="error_slot_passed">স্লটের সময় পার হয়ে গেছে। এই অ্যাপয়েন্টমেন্ট রিজেক্ট করুন।</string>
+
+
+    <string name="requests_title">অনুরোধ</string>
+    <string name="requests_subtitle">অ্যাপয়েন্টমেন্টের অনুরোধ কনফার্ম বা রিজেক্ট করুন</string>
+    <string name="requests_banner_sub">দেখে কনফার্ম করতে ট্যাপ করুন</string>
+    <string name="requests_empty">কোনো অপেক্ষমাণ অনুরোধ নেই।</string>
+    <string name="request_time_passed">সময় শেষ</string>
+    <string name="request_review">অনুরোধে দেখুন</string>
+    <plurals name="pending_requests">
+        <item quantity="one">%1$s টি অপেক্ষমাণ অনুরোধ</item>
+        <item quantity="other">%1$s টি অপেক্ষমাণ অনুরোধ</item>
+    </plurals>
 </resources>

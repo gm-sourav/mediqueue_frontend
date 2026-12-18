@@ -184,3 +184,13 @@ data class UpdateProfileRequest(
     val bloodGroup: String? = null,
     val dateOfBirth: String? = null
 )
+
+data class ReviewRequest(val rating: Int, val comment: String? = null)
+data class MyReviewDto(val appointmentId: Long, val rating: Int)
+data class DoctorRatingDto(val doctorId: Long, val average: Double, val count: Long)
+data class DoctorReviewDto(
+    val rating: Int,
+    val comment: String? = null,
+    val patientName: String? = null,
+    val createdAt: String = ""
+)

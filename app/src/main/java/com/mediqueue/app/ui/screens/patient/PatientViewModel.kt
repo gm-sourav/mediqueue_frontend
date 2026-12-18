@@ -12,6 +12,9 @@ import com.mediqueue.app.data.AppointmentDto
 import com.mediqueue.app.data.BookRequest
 import com.mediqueue.app.data.DepartmentDto
 import com.mediqueue.app.data.DoctorDto
+import com.mediqueue.app.data.DoctorRatingDto
+import com.mediqueue.app.data.DoctorReviewDto
+import com.mediqueue.app.data.ReviewRequest
 import com.mediqueue.app.data.PrescriptionDto
 import com.mediqueue.app.data.QueueDto
 import com.mediqueue.app.data.SlotDto
@@ -43,6 +46,12 @@ class PatientViewModel : ViewModel() {
     var queue by mutableStateOf<QueueDto?>(null)
         private set
     var isBooking by mutableStateOf(false)
+        private set
+    var ratings by mutableStateOf<Map<Long, DoctorRatingDto>>(emptyMap())
+        private set
+    var myReviews by mutableStateOf<Map<Long, Int>>(emptyMap())
+        private set
+    var doctorReviews by mutableStateOf<List<DoctorReviewDto>?>(null)
         private set
     var errorRes by mutableStateOf<Int?>(null)
         private set
@@ -82,7 +91,68 @@ class PatientViewModel : ViewModel() {
         null
     }
 
+    // ---------- ratings (optional data: failures are silent) ----------
+    fun loadRatings() {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.getDoctorRatings()
+                if (res.isSuccessful) ratings = res.body().orEmpty().associateBy { it.doctorId }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun loadMyReviews() {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.getMyReviews()
+                if (res.isSuccessful) myReviews = res.body().orEmpty().associate { it.appointmentId to it.rating }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun loadDoctorReviews(doctorId: Long) {
+        doctorReviews = null
+        viewModelScope.launch {
+            doctorReviews = try {
+                val res = ApiClient.api.getDoctorReviews(doctorId)
+                if (res.isSuccessful) res.body().orEmpty() else emptyList()
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+    }
+
+    fun submitReview(appointmentId: Long, rating: Int, comment: String, onDone: (Boolean, Int?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.submitReview(
+                    appointmentId,
+                    ReviewRequest(rating, comment.trim().ifBlank { null })
+                )
+                if (res.isSuccessful) {
+                    loadMyReviews()
+                    loadRatings()
+                    onDone(true, null)
+                } else if (res.code() == 409) {
+                    loadMyReviews()
+                    onDone(false, R.string.error_review_conflict)
+                } else {
+                    onDone(false, R.string.error_generic)
+                }
+            } catch (_: IOException) {
+                onDone(false, R.string.error_network)
+            } catch (_: Exception) {
+                onDone(false, R.string.error_generic)
+            }
+        }
+    }
+
     fun reset() {
+        ratings = emptyMap()
+        myReviews = emptyMap()
+        doctorReviews = null
         departments = null
         allDoctors = null
         deptDoctors = null

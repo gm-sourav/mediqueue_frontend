@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,6 +75,8 @@ import com.mediqueue.app.ui.screens.doctor.DoctorAction
 import com.mediqueue.app.ui.screens.doctor.DoctorDashboardScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorViewModel
 import com.mediqueue.app.ui.screens.doctor.QueueControlScreen
+import com.mediqueue.app.ui.screens.doctor.DoctorRequestsScreen
+import com.mediqueue.app.ui.screens.doctor.toRequestItems
 import com.mediqueue.app.ui.screens.doctor.WritePrescriptionScreen
 import com.mediqueue.app.ui.screens.doctor.queueInfoOf
 import com.mediqueue.app.ui.screens.doctor.toDoctorAppointments
@@ -100,6 +103,7 @@ import com.mediqueue.app.ui.screens.patient.toSlotItems
 import com.mediqueue.app.ui.screens.patient.toUi
 import com.mediqueue.app.ui.theme.MediColors
 import java.text.NumberFormat
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -301,9 +305,14 @@ class MainActivity : ComponentActivity() {
                             "departments" -> vm.loadDepartments()
                             "doctors" -> {
                                 vm.loadDoctors(selectedDepartmentId)
+                                vm.loadRatings()
                                 if (vm.departments == null) vm.loadDepartments()
                             }
-                            "doctor_detail" -> if (vm.deptDoctors == null) vm.loadDoctors(selectedDepartmentId)
+                            "doctor_detail" -> {
+                                if (vm.deptDoctors == null) vm.loadDoctors(selectedDepartmentId)
+                                vm.loadRatings()
+                                vm.loadDoctorReviews(selectedDoctorId)
+                            }
                             "pick_slot" -> vm.loadWeek(selectedDoctorId)
                             "patient_home" -> {
                                 pvm.load()
@@ -314,6 +323,7 @@ class MainActivity : ComponentActivity() {
                             "personal_details" -> pvm.load()
                             "my_appointments" -> {
                                 vm.loadHome()
+                                vm.loadMyReviews()
                                 vm.loadPrescriptions()
                             }
                             "prescriptions", "prescription_detail" -> {
@@ -323,7 +333,9 @@ class MainActivity : ComponentActivity() {
                             "doctor_dashboard" -> {
                                 pvm.load()
                                 dvm.loadAppointments(LocalDate.now(), clear = true)
+                                dvm.loadRequests(clear = false)
                             }
+                            "doctor_requests" -> dvm.loadRequests(clear = false)
                             "queue_control" -> dvm.loadQueue()
                             "admin_home" -> {
                                 pvm.load()
@@ -381,7 +393,7 @@ class MainActivity : ComponentActivity() {
                             "live_queue" -> "my_appointments"
                             "prescriptions" -> "patient_home"
                             "prescription_detail" -> detailBackTo
-                            "create_slots", "queue_control", "write_prescription" -> "doctor_dashboard"
+                            "create_slots", "queue_control", "write_prescription", "doctor_requests" -> "doctor_dashboard"
                             "add_doctor", "edit_doctor" -> "admin_doctors"
                             "admin_doctors", "admin_departments" -> "admin_home"
                             "department_detail" -> "admin_departments"
@@ -507,7 +519,8 @@ class MainActivity : ComponentActivity() {
                                     onAddDoctor = { screen = "add_doctor" },
                                     onAddDepartment = { screen = "admin_departments" },
                                     onAvatarClick = { screen = "profile" },
-                                    onTabSelected = { screen = adminRouteFor(it) }
+                                    onTabSelected = { screen = adminRouteFor(it) },
+                                    onRefresh = { avm.load() }
                                 )
                             }
                         }
@@ -530,6 +543,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     onAddDoctor = { screen = "add_doctor" },
+                                    onRefresh = { avm.load() },
                                     onDoctorClick = { d ->
                                         editingDoctorId = d.id
                                         screen = "edit_doctor"
@@ -664,6 +678,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     isSubmitting = avm.isSubmitting,
+                                    onRefresh = { avm.load() },
                                     clearSignal = deptAdded,
                                     onAdd = { name, icon ->
                                         avm.createDepartment(name, icon) { ok, err ->
@@ -793,7 +808,8 @@ class MainActivity : ComponentActivity() {
                                         d.toItem(
                                             nextSlot = ups.firstOrNull()
                                                 ?.let { slotLabel(it, today, todayWord, tomorrowWord, locale) },
-                                            availableToday = ups.any { it.first == today }
+                                            availableToday = ups.any { it.first == today },
+                                            rating = vm.ratings[d.id]
                                         )
                                     },
                                     onDoctorClick = { doctor ->
@@ -815,7 +831,9 @@ class MainActivity : ComponentActivity() {
                                 DoctorDetailScreen(
                                     doctor = d.toDetail(
                                         nextSlots = ups.map { slotLabel(it, today, todayWord, tomorrowWord, locale) },
-                                        availableToday = ups.any { it.first == today }
+                                        availableToday = ups.any { it.first == today },
+                                        rating = vm.ratings[d.id],
+                                        reviews = vm.doctorReviews
                                     ),
                                     onBack = { screen = "doctors" },
                                     onBookClick = {
@@ -889,8 +907,18 @@ class MainActivity : ComponentActivity() {
                                     },
                                     appointments = list.toItems(
                                         fees, today, todayWord, tomorrowWord, locale,
-                                        servedUpTo = vm.queue?.let { q -> vm.activeAppointment?.let { it.id to q.currentToken } }
+                                        servedUpTo = vm.queue?.let { q -> vm.activeAppointment?.let { it.id to q.currentToken } },
+                                        myReviews = vm.myReviews
                                     ),
+                                    onRate = { item, stars, comment ->
+                                        vm.submitReview(item.id, stars, comment) { ok, err ->
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                getString(if (ok) R.string.review_thanks else (err ?: R.string.error_generic)),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    },
                                     onCancel = { item ->
                                         vm.cancel(item.id) { ok, err ->
                                             Toast.makeText(
@@ -919,9 +947,15 @@ class MainActivity : ComponentActivity() {
                         "live_queue" -> {
                             val appt = vm.activeAppointment
                             val q = vm.queue
+                            // My turn is already over (called/served) and my slot time has ended:
+                            // the live queue is of no use any more, so don't show a stale "Now serving".
+                            val turnOver = appt != null && q != null &&
+                                (appt.tokenNo ?: Int.MAX_VALUE) <= q.currentToken &&
+                                runCatching { !LocalTime.parse(appt.endTime).isAfter(LocalTime.now()) }
+                                    .getOrDefault(false)
                             when {
                                 vm.appointments == null -> LoadOrError(vm.errorRes) { reload++ }
-                                appt == null -> FullScreenMessage(R.string.queue_not_available, R.string.back) {
+                                appt == null || turnOver -> FullScreenMessage(R.string.queue_not_available, R.string.back) {
                                     screen = "my_appointments"
                                 }
                                 q == null -> LoadOrError(vm.errorRes) { reload++ }
@@ -945,7 +979,9 @@ class MainActivity : ComponentActivity() {
                                         detailBackTo = "prescriptions"
                                         screen = "prescription_detail"
                                     },
-                                    onTabSelected = onPatientTab
+                                    onTabSelected = onPatientTab,
+                                    isRefreshing = vm.refreshing,
+                                    onRefresh = { vm.refreshAll() }
                                 )
                             }
                         }
@@ -979,12 +1015,9 @@ class MainActivity : ComponentActivity() {
                                     doctorName = ApiClient.session.name,
                                     appointments = list.toDoctorAppointments(locale, noReason),
                                     onDateChange = { d -> dvm.loadAppointments(d, clear = false) },
-                                    onConfirm = { a ->
-                                        dvm.act(a.id, DoctorAction.CONFIRM) { ok, err -> if (!ok) toast(err) }
-                                    },
-                                    onReject = { a ->
-                                        dvm.act(a.id, DoctorAction.REJECT) { ok, err -> if (!ok) toast(err) }
-                                    },
+                                    onRefresh = { dvm.refreshAppointments() },
+                                    pendingRequests = dvm.requests?.size ?: 0,
+                                    onOpenRequests = { screen = "doctor_requests" },
                                     onComplete = { a ->
                                         dvm.act(a.id, DoctorAction.COMPLETE) { ok, err -> if (!ok) toast(err) }
                                     },
@@ -1024,18 +1057,51 @@ class MainActivity : ComponentActivity() {
                             onTabSelected = { screen = doctorRouteFor(it) }
                         )
 
+                        "doctor_requests" -> {
+                            val list = dvm.requests
+                            if (list == null) {
+                                LoadOrError(dvm.errorRes) { reload++ }
+                            } else {
+                                DoctorRequestsScreen(
+                                    items = list.toRequestItems(locale, noReason),
+                                    onBack = { screen = "doctor_dashboard" },
+                                    onRefresh = { dvm.loadRequests(clear = false) },
+                                    onConfirm = { r, done ->
+                                        dvm.act(r.id, DoctorAction.CONFIRM) { ok, err ->
+                                            done()
+                                            if (!ok) toast(err)
+                                        }
+                                    },
+                                    onReject = { r, done ->
+                                        dvm.act(r.id, DoctorAction.REJECT) { ok, err ->
+                                            done()
+                                            if (!ok) toast(err)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
                         "queue_control" -> {
                             val q = dvm.queue
                             val qa = dvm.queueAppointments
                             if (q == null || qa == null) {
                                 LoadOrError(dvm.errorRes) { reload++ }
                             } else {
+                                // every 30s re-check so "Now serving" clears itself when the slot ends
+                                val nowTick by produceState(LocalTime.now()) {
+                                    while (true) {
+                                        delay(30_000)
+                                        value = LocalTime.now()
+                                    }
+                                }
                                 QueueControlScreen(
-                                    info = queueInfoOf(q, qa, dvm.myDepartment, locale),
+                                    info = queueInfoOf(q, qa, dvm.myDepartment, locale, nowTick),
                                     onCallNext = {
                                         dvm.callNext { ok, err -> if (!ok) toast(err) }
                                     },
                                     isCalling = dvm.isCalling,
+                                    onRefresh = { dvm.loadQueue(clear = false) },
                                     onTabSelected = { screen = doctorRouteFor(it) }
                                 )
                             }

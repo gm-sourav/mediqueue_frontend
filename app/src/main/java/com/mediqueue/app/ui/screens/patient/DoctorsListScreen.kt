@@ -1,5 +1,7 @@
 package com.mediqueue.app.ui.screens.patient
 
+import com.mediqueue.app.ui.components.MediRefresh
+
 import com.mediqueue.app.ui.components.IconKind
 import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.components.DoctorAvatar
@@ -63,7 +65,9 @@ data class DoctorItem(
     val specialty: String,
     val fee: Int,
     val nextSlot: String?,        // jemon "Today · 10:30 AM", slot na thakle null
-    val availableToday: Boolean
+    val availableToday: Boolean,
+    val rating: Double = 0.0,
+    val ratingCount: Int = 0
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,7 +99,18 @@ fun DoctorsListScreen(
             .fillMaxSize()
             .background(MediColors.Bg)
     ) {
-        // Header
+        MediRefresh(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            topInset = true,
+            modifier = Modifier.weight(1f)
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item(key = "header") {
         Column(
             modifier = Modifier
                 .statusBarsPadding()
@@ -145,31 +160,24 @@ fun DoctorsListScreen(
             }
         }
 
-        // Doctor list
-        PullToRefreshBox(
-            isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
-            modifier = Modifier.weight(1f)
-        ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (filtered.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.no_doctors),
-                        color = MediColors.Muted,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(top = 16.dp)
-                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (filtered.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.no_doctors),
+                            color = MediColors.Muted,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)
+                        )
+                    }
+                }
+                items(filtered, key = { it.id }) { doctor ->
+                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        DoctorCard(doctor) { onDoctorClick(doctor) }
+                    }
                 }
             }
-            items(filtered, key = { it.id }) { doctor ->
-                DoctorCard(doctor) { onDoctorClick(doctor) }
-            }
-        }
         }
 
         PatientBottomBar(selected = selectedTab, onSelect = onTabSelected)
@@ -230,6 +238,15 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
                     color = MediColors.Muted,
                     fontSize = 12.5.sp
                 )
+                if (doctor.ratingCount > 0) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "★ " + "%.1f".format(doctor.rating) + " (" + doctor.ratingCount + ")",
+                        color = MediColors.AmberText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(

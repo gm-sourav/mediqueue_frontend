@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.doctor
 
+import com.mediqueue.app.ui.components.MediRefreshSimple
+import androidx.compose.foundation.layout.fillMaxSize
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,12 +88,13 @@ fun DoctorDashboardScreen(
     doctorName: String,
     appointments: List<DoctorAppointment>,
     onDateChange: (LocalDate) -> Unit,
-    onConfirm: (DoctorAppointment) -> Unit,
-    onReject: (DoctorAppointment) -> Unit,
     onComplete: (DoctorAppointment) -> Unit,
     onAvatarClick: () -> Unit,
+    pendingRequests: Int = 0,
+    onOpenRequests: () -> Unit = {},
     onAppointmentClick: (DoctorAppointment) -> Unit = {},
-    onTabSelected: (DoctorTab) -> Unit = {}
+    onTabSelected: (DoctorTab) -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val today = remember { LocalDate.now() }
@@ -124,9 +128,10 @@ fun DoctorDashboardScreen(
         containerColor = MediColors.Bg,
         bottomBar = { DoctorBottomBar(DoctorTab.Today, onTabSelected) }
     ) { pad ->
+        MediRefreshSimple(onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
@@ -164,6 +169,12 @@ fun DoctorDashboardScreen(
                     corner = 25.dp,
                     modifier = Modifier.clickable(onClick = onAvatarClick)
                 )
+            }
+
+            // ---------- Pending requests banner ----------
+            if (pendingRequests > 0) {
+                Spacer(Modifier.height(18.dp))
+                RequestsBanner(count = pendingRequests, onClick = onOpenRequests)
             }
 
             // ---------- Schedule card ----------
@@ -227,14 +238,54 @@ fun DoctorDashboardScreen(
                 if (index > 0) Spacer(Modifier.height(12.dp))
                 DoctorAppointmentCard(
                     item = a,
-                    onConfirm = { onConfirm(a) },
-                    onReject = { onReject(a) },
+                    onReview = onOpenRequests,
                     onComplete = { onComplete(a) },
                     onPrescription = { onAppointmentClick(a) }
                 )
             }
             Spacer(Modifier.height(8.dp))
         }
+        }
+    }
+}
+
+@Composable
+private fun RequestsBanner(count: Int, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(DocAmberBg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MediColors.Card.copy(alpha = 0.6f)),
+            contentAlignment = Alignment.Center
+        ) {
+            MediIcon(IconKind.Calendar, tint = DocAmberText, iconSize = 20.dp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = resources.getQuantityString(R.plurals.pending_requests, count, localizedNumber(count)),
+                color = DocAmberText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(R.string.requests_banner_sub),
+                color = DocAmberText.copy(alpha = 0.8f),
+                fontSize = 12.sp
+            )
+        }
+        MediIcon(IconKind.ChevronRight, tint = DocAmberText, iconSize = 20.dp)
     }
 }
 
@@ -411,8 +462,7 @@ private fun EmptyDay() {
 @Composable
 private fun DoctorAppointmentCard(
     item: DoctorAppointment,
-    onConfirm: () -> Unit,
-    onReject: () -> Unit,
+    onReview: () -> Unit,
     onComplete: () -> Unit,
     onPrescription: () -> Unit
 ) {
@@ -464,25 +514,16 @@ private fun DoctorAppointmentCard(
 
         when (item.status) {
             "PENDING" -> {
+                // Confirm / reject now happens on the Requests screen
                 Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ActionButton(
-                        text = stringResource(R.string.reject_action),
-                        fg = DocRedText,
-                        bg = Color.Transparent,
-                        borderColor = DocRedText.copy(alpha = 0.4f),
-                        modifier = Modifier.weight(1f),
-                        onClick = onReject
-                    )
-                    ActionButton(
-                        text = stringResource(R.string.confirm_action),
-                        fg = Color.White,
-                        bg = MediColors.Teal,
-                        borderColor = MediColors.Teal,
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm
-                    )
-                }
+                ActionButton(
+                    text = stringResource(R.string.request_review),
+                    fg = MediColors.TealDark,
+                    bg = MediColors.Pill,
+                    borderColor = MediColors.Pill,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onReview
+                )
             }
             "CONFIRMED" -> {
                 Spacer(Modifier.height(14.dp))
@@ -587,6 +628,6 @@ private fun DoctorDashboardPreview() {
             DoctorAppointment(1, "10:00 AM", "Nila Akter", "Follow-up", "Cardiology", "PENDING", null),
             DoctorAppointment(2, "10:30 AM", "Rafi Ahmed", "New consultation", "Cardiology", "CONFIRMED", 28)
         ),
-        onDateChange = {}, onConfirm = {}, onReject = {}, onComplete = {}, onAvatarClick = {}
+        onDateChange = {}, onComplete = {}, onAvatarClick = {}, pendingRequests = 2
     )
 }

@@ -1,5 +1,7 @@
 package com.mediqueue.app.ui.screens.patient
 
+import com.mediqueue.app.ui.components.MediRefresh
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -114,9 +116,10 @@ fun PatientHomeScreen(
             .fillMaxSize()
             .background(MediColors.Bg)
     ) {
-        PullToRefreshBox(
+        MediRefresh(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
+            topInset = true,
             modifier = Modifier.weight(1f)
         ) {
         Column(

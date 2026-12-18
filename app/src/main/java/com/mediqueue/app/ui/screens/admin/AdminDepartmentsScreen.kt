@@ -1,5 +1,8 @@
 package com.mediqueue.app.ui.screens.admin
 
+import com.mediqueue.app.ui.components.MediRefreshSimple
+import androidx.compose.foundation.layout.fillMaxSize
+
 import com.mediqueue.app.ui.components.DepartmentIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,7 +68,8 @@ fun AdminDepartmentsScreen(
     clearSignal: Int,
     onAdd: (name: String, icon: String) -> Unit,
     onTabSelected: (AdminTab) -> Unit,
-    onDepartmentClick: (AdminDepartment) -> Unit = {}
+    onDepartmentClick: (AdminDepartment) -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var icon by rememberSaveable { mutableStateOf("general") }
@@ -83,9 +87,10 @@ fun AdminDepartmentsScreen(
         containerColor = MediColors.Bg,
         bottomBar = { AdminBottomBar(selected = AdminTab.Departments, onSelect = onTabSelected) }
     ) { pad ->
+        MediRefreshSimple(onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
@@ -165,6 +170,7 @@ fun AdminDepartmentsScreen(
                 DepartmentRow(d, onClick = { onDepartmentClick(d) })
                 Spacer(Modifier.height(12.dp))
             }
+        }
         }
     }
 }

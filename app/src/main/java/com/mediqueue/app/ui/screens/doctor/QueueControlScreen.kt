@@ -1,4 +1,7 @@
 package com.mediqueue.app.ui.screens.doctor
+
+import com.mediqueue.app.ui.components.MediRefreshSimple
+import androidx.compose.foundation.layout.fillMaxSize
 import com.mediqueue.app.ui.components.DoctorBottomBar
 import com.mediqueue.app.ui.components.DoctorTab
 import androidx.compose.foundation.background
@@ -68,7 +71,8 @@ fun QueueControlScreen(
     onCallNext: () -> Unit,
     date: LocalDate = LocalDate.now(),
     isCalling: Boolean = false,
-    onTabSelected: (DoctorTab) -> Unit = {}
+    onTabSelected: (DoctorTab) -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
     val locale = resources.configuration.locales[0]
@@ -81,9 +85,10 @@ fun QueueControlScreen(
         containerColor = MediColors.Bg,
         bottomBar = { DoctorBottomBar(DoctorTab.Queue, onTabSelected) }
     ) { pad ->
+        MediRefreshSimple(onRefresh = onRefresh, modifier = Modifier.padding(pad).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(pad)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
@@ -274,6 +279,7 @@ fun QueueControlScreen(
                 WaitingRow(e, isNext = index == 0)
             }
             Spacer(Modifier.height(8.dp))
+        }
         }
     }
 }

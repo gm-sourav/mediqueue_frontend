@@ -454,4 +454,28 @@
     <string name="queue_status_early">Running ahead of schedule</string>
     <string name="queue_pace_live">Estimate uses today\'s live pace</string>
     <string name="queue_pace_slot">Estimate uses the slot length</string>
+    <string name="rate_visit">Rate this visit</string>
+    <string name="rate_your_visit">Rate your visit</string>
+    <string name="you_rated">your rating</string>
+    <string name="review_hint">Write a comment (optional)</string>
+    <string name="review_submit">Submit</string>
+    <string name="review_cancel">Cancel</string>
+    <string name="patient_reviews">Patient reviews</string>
+    <string name="no_reviews_yet">No reviews yet</string>
+    <string name="reviews_loading">Loading…</string>
+    <string name="review_thanks">Thanks for your feedback!</string>
+    <string name="error_review_conflict">You have already rated this visit, or it is not completed yet.</string>
+
+
+    <string name="error_slot_passed">Slot time has already passed. Please reject this appointment.</string>
+    <string name="requests_title">Requests</string>
+    <string name="requests_subtitle">Confirm or reject appointment requests</string>
+    <string name="requests_banner_sub">Tap to review and confirm</string>
+    <string name="requests_empty">No pending requests. You\'re all caught up.</string>
+    <string name="request_time_passed">Time passed</string>
+    <string name="request_review">Review in requests</string>
+    <plurals name="pending_requests">
+        <item quantity="one">%1$s pending request</item>
+        <item quantity="other">%1$s pending requests</item>
+    </plurals>
 </resources>
