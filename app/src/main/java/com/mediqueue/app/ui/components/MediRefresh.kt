@@ -22,14 +22,6 @@ import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * One standard pull-to-refresh for every main screen.
- * The indicator always drops in from the TOP edge of this box, in the app's teal.
- *
- * Put it around the WHOLE scrollable page (so the pull starts at the very top).
- * topInset = true  -> use when the box itself starts under the status bar (full-screen pages, no Scaffold padding)
- * topInset = false -> use inside Scaffold { pad -> } where `pad` already skips the status bar
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediRefresh(
@@ -62,7 +54,6 @@ fun MediRefresh(
     )
 }
 
-/** Same look, but it runs its own short spinner (for screens whose refresh has no "loading" flag). */
 @Composable
 fun MediRefreshSimple(
     onRefresh: () -> Unit,

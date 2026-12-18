@@ -48,15 +48,15 @@ private val RxNewBg: Color get() = MediColors.GreenBg
 private val RxNewText: Color get() = MediColors.GreenText
 
 data class MedicineItem(
-    val name: String,     // "Medicine A"
-    val dose: String,     // "1 tablet"
-    val timing: String    // "After food"
+    val name: String,
+    val dose: String,
+    val timing: String
 )
 
 data class PrescriptionItem(
     val id: Long,
-    val dateText: String,     // "Nov 02"
-    val department: String,   // "Cardiology"
+    val dateText: String,
+    val department: String,
     val doctorName: String,
     val summary: String,
     val isNew: Boolean,

@@ -35,7 +35,6 @@ import com.mediqueue.app.ui.theme.MediColors
 private val ShimmerBase: Color get() = MediColors.ShimmerBase
 private val ShimmerLight: Color get() = MediColors.ShimmerLight
 
-/** A moving light band over a grey block: the "skeleton loading" look. */
 @Composable
 fun shimmerBrush(): Brush {
     val transition = rememberInfiniteTransition(label = "shimmer")
@@ -93,7 +92,6 @@ private fun SkeletonCard() {
     }
 }
 
-/** Full-screen placeholder shaped like a title + list of cards. */
 @Composable
 fun SkeletonListScreen(cards: Int = 5) {
     Column(

@@ -51,14 +51,14 @@ private val ProgressTrack: Color get() = MediColors.Track
 data class LiveQueueInfo(
     val department: String,
     val doctorName: String,
-    val timeText: String,      // "10:30 AM"
+    val timeText: String,
     val myToken: Int,
     val nowServing: Int,
     val waiting: Int,
-    val progress: Float,       // 0f..1f
+    val progress: Float,
     val minutesRemaining: Int,
-    val slotMinutes: Int = 10,                         // planned minutes per patient
-    val scheduledStart: java.time.LocalTime? = null    // my booked time
+    val slotMinutes: Int = 10,
+    val scheduledStart: java.time.LocalTime? = null
 )
 
 @Composable
@@ -71,7 +71,6 @@ fun LiveQueueScreen(
     val locale = LocalContext.current.resources.configuration.locales[0]
     val resources = LocalContext.current.resources
 
-    // Auto refresh
     val latestRefresh by rememberUpdatedState(onRefresh)
     LaunchedEffect(Unit) {
         while (true) {
@@ -80,7 +79,6 @@ fun LiveQueueScreen(
         }
     }
 
-    // ---- Smart wait time: learn today's real pace from how fast the "now serving" token moves ----
     var lastToken by remember { mutableIntStateOf(info.nowServing) }
     var lastChangeMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var firstChangeSeen by remember { mutableStateOf(false) }
@@ -104,7 +102,6 @@ fun LiveQueueScreen(
     val eta = java.time.LocalTime.now().plusMinutes(smartMinutes.toLong())
     val lateBy = info.scheduledStart?.let { java.time.Duration.between(it, eta).toMinutes().toInt() } ?: 0
 
-    // "Updated X sec ago" counter, resets when new data arrives
     var secondsAgo by remember(info) { mutableIntStateOf(0) }
     LaunchedEffect(info) {
         while (true) {
@@ -121,7 +118,7 @@ fun LiveQueueScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            // Top row
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -171,7 +168,6 @@ fun LiveQueueScreen(
                 fontSize = 12.sp
             )
 
-            // Token card
             Spacer(Modifier.height(16.dp))
             Column(
                 modifier = Modifier
@@ -201,7 +197,6 @@ fun LiveQueueScreen(
                 )
             }
 
-            // Stats
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
@@ -220,7 +215,6 @@ fun LiveQueueScreen(
                 )
             }
 
-            // Progress
             Spacer(Modifier.height(14.dp))
             Column(
                 modifier = Modifier

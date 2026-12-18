@@ -5,28 +5,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
-/**
- * App palette. Every colour is a getter that picks the Light or Dark value,
- * so existing `MediColors.X` call sites keep working and recompose on theme change.
- * `isDark` is set once in MainActivity from the phone's system theme.
- */
 object MediColors {
     var isDark by mutableStateOf(false)
 
     private fun c(light: Long, dark: Long) = Color(if (isDark) dark else light)
 
-    val Bg: Color get() = c(0xFFF3F8FA, 0xFF0D1719)        // app background
-    val Card: Color get() = c(0xFFFFFFFF, 0xFF15242A)      // cards / surfaces
+    val Bg: Color get() = c(0xFFF3F8FA, 0xFF0D1719)
+    val Card: Color get() = c(0xFFFFFFFF, 0xFF15242A)
     val Border: Color get() = c(0xFFDDE8EC, 0xFF2A3B42)
     val CardBorder: Color get() = c(0xFFE9F0F2, 0xFF22343A)
-    val Field: Color get() = c(0xFFEEF3F5, 0xFF1C2D33)     // filled text-field background
-    val Pill: Color get() = c(0xFFE2F4F3, 0xFF12373A)      // soft teal tint
+    val Field: Color get() = c(0xFFEEF3F5, 0xFF1C2D33)
+    val Pill: Color get() = c(0xFFE2F4F3, 0xFF12373A)
     val TealTint: Color get() = c(0xFFE6F3F2, 0xFF12302F)
-    val Teal: Color get() = c(0xFF0A8A83, 0xFF14A39B)      // primary
-    val TealDark: Color get() = c(0xFF066B6B, 0xFF6FDAD3)  // teal TEXT on tinted surfaces
+    val Teal: Color get() = c(0xFF0A8A83, 0xFF14A39B)
+    val TealDark: Color get() = c(0xFF066B6B, 0xFF6FDAD3)
     val TealLight: Color get() = c(0xFF12B5AC, 0xFF12B5AC)
-    val TealDeep: Color = Color(0xFF066B6B)                // fixed dark teal (gradients / on white)
-    val OnTeal: Color = Color(0xFFFFFFFF)                  // text/icons on Teal
+    val TealDeep: Color = Color(0xFF066B6B)
+    val OnTeal: Color = Color(0xFFFFFFFF)
     val Text: Color get() = c(0xFF0F2A33, 0xFFE8F3F5)
     val Muted: Color get() = c(0xFF5E7681, 0xFF9BB3BB)
     val Danger: Color get() = c(0xFFD64545, 0xFFF06B6B)
@@ -36,7 +31,6 @@ object MediColors {
     val ShimmerBase: Color get() = c(0xFFE4ECEF, 0xFF1F3036)
     val ShimmerLight: Color get() = c(0xFFF3F8F9, 0xFF2A3F46)
 
-    // status tints (background + text)
     val GreenBg: Color get() = c(0xFFDDF3E7, 0xFF143A2A)
     val GreenText: Color get() = c(0xFF1B8A57, 0xFF5BD39A)
     val AmberBg: Color get() = c(0xFFFFF1D2, 0xFF3F3012)

@@ -21,7 +21,6 @@ class RegisterViewModel : ViewModel() {
     var errorRes by mutableStateOf<Int?>(null)
         private set
 
-    /** Register korar por shathe shathe login kore session save kore (register e token ashe na). */
     fun register(
         name: String,
         email: String,

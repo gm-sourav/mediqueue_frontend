@@ -50,7 +50,6 @@ import com.mediqueue.app.ui.components.localizedNumber
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-/** Department details, with the Delete option at the bottom (same idea as the doctor edit screen). */
 @Composable
 fun AdminDepartmentDetailScreen(
     department: AdminDepartment,

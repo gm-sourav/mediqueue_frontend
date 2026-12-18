@@ -54,12 +54,12 @@ private val QcLiveText: Color get() = MediColors.GreenText
 data class QueueEntry(
     val token: Int,
     val patientName: String,
-    val time: String          // "10:15"
+    val time: String
 )
 
 data class QueueControlInfo(
     val department: String,
-    val nowServingToken: Int?,       // null = nobody called yet
+    val nowServingToken: Int?,
     val nowServingName: String?,
     val nowServingTime: String?,
     val waiting: List<QueueEntry>
@@ -92,7 +92,7 @@ fun QueueControlScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
-            // ---------- Header ----------
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -142,7 +142,6 @@ fun QueueControlScreen(
                 }
             }
 
-            // ---------- Now serving ----------
             Spacer(Modifier.height(18.dp))
             Column(
                 modifier = Modifier
@@ -204,7 +203,6 @@ fun QueueControlScreen(
                 }
             }
 
-            // ---------- Stats ----------
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QcStat(
@@ -223,7 +221,6 @@ fun QueueControlScreen(
                 )
             }
 
-            // ---------- Call next ----------
             Spacer(Modifier.height(14.dp))
             Button(
                 onClick = onCallNext,
@@ -254,7 +251,6 @@ fun QueueControlScreen(
                 }
             }
 
-            // ---------- Waiting list ----------
             Spacer(Modifier.height(22.dp))
             Text(
                 stringResource(R.string.waiting_next),

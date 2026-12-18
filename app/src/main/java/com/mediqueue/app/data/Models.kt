@@ -28,7 +28,6 @@ data class ResetPasswordRequest(
     val newPassword: String
 )
 
-// Register er response e token nai
 data class RegisterResponse(
     val id: Long,
     val name: String,
@@ -60,10 +59,10 @@ data class DoctorDto(
 data class SlotDto(
     val id: Long,
     val doctorId: Long,
-    val slotDate: String,      // "2026-11-09"
-    val startTime: String,     // "09:00:00"
+    val slotDate: String,
+    val startTime: String,
     val endTime: String,
-    val status: String         // "AVAILABLE" / booked
+    val status: String
 )
 
 data class BookRequest(
@@ -87,12 +86,11 @@ data class AppointmentDto(
     val patientGender: String? = null,
     val patientPhotoUrl: String? = null
 )
-// ---------------- Doctor side ----------------
 
 data class CreateSlotRequest(
-    val slotDate: String,            // "2026-11-12"
-    val startTime: String,           // "09:00"
-    val endTime: String,             // "12:00"
+    val slotDate: String,
+    val startTime: String,
+    val endTime: String,
     val slotDurationMinutes: Int
 )
 
@@ -110,20 +108,16 @@ data class PrescriptionRequest(
     val advice: String?
 )
 
-// ---------------- Prescriptions ----------------
-
 data class PrescriptionDto(
     val id: Long,
     val appointmentId: Long,
     val doctorName: String,
     val patientName: String,
-    val visitDate: String,       // "2026-11-11"
+    val visitDate: String,
     val diagnosis: String?,
-    val medicines: String?,      // protita line: "name | dosage | frequency | duration"
+    val medicines: String?,
     val advice: String?
 )
-
-// ---------------- Admin ----------------
 
 data class DepartmentRequest(
     val name: String,
@@ -174,7 +168,7 @@ data class ProfileDto(
     val gender: String? = null,
     val photoUrl: String? = null,
     val bloodGroup: String? = null,
-    val dateOfBirth: String? = null   // yyyy-MM-dd
+    val dateOfBirth: String? = null
 )
 
 data class UpdateProfileRequest(

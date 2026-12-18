@@ -80,7 +80,7 @@ fun DepartmentsScreen(
             .fillMaxSize()
             .background(MediColors.Bg)
     ) {
-        // Header
+
         Column(
             modifier = Modifier
                 .statusBarsPadding()
@@ -120,7 +120,6 @@ fun DepartmentsScreen(
 
             Spacer(Modifier.height(18.dp))
 
-            // Search bar
             val searchShape = RoundedCornerShape(14.dp)
             Row(
                 modifier = Modifier
@@ -146,7 +145,6 @@ fun DepartmentsScreen(
             }
         }
 
-        // Department grid
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.weight(1f),

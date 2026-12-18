@@ -67,7 +67,6 @@ fun FullScreenError(@StringRes messageRes: Int, onRetry: () -> Unit) {
     }
 }
 
-/** Error na, shudhu ekta bartha + ekta button (jemon Back) */
 @Composable
 fun FullScreenMessage(@StringRes messageRes: Int, @StringRes buttonRes: Int, onClick: () -> Unit) {
     Column(
@@ -98,7 +97,6 @@ fun FullScreenMessage(@StringRes messageRes: Int, @StringRes buttonRes: Int, onC
     }
 }
 
-/** errorRes null = ekhono load hocche, na hole error + Retry */
 @Composable
 fun LoadOrError(errorRes: Int?, skeleton: Boolean = false, onRetry: () -> Unit) {
     when {

@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.mediqueue.app.R
 import com.mediqueue.app.ui.theme.MediColors
 
-/** One patient review shown on the doctor detail screen. */
 data class ReviewItem(
     val rating: Int,
     val comment: String,
@@ -35,7 +34,6 @@ data class ReviewItem(
     val date: String
 )
 
-/** "★★★★☆" style star text (read-only). */
 @Composable
 fun StarsText(rating: Int, fontSize: Int = 14) {
     Text(
@@ -100,7 +98,6 @@ fun RateDialog(
     )
 }
 
-/** Doctor detail: rating summary + recent reviews. */
 @Composable
 fun ReviewsBlock(doctor: DoctorDetail) {
     Column(modifier = Modifier.fillMaxWidth()) {

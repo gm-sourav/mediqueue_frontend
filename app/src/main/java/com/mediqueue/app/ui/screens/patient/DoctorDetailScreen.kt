@@ -92,7 +92,7 @@ fun DoctorDetailScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
-        // Back + favorite
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -124,7 +124,6 @@ fun DoctorDetailScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        // Avatar, name, specialty, availability
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -164,7 +163,6 @@ fun DoctorDetailScreen(
 
         Spacer(Modifier.height(22.dp))
 
-        // Stats (experience + fee only; no rating in backend)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -183,7 +181,6 @@ fun DoctorDetailScreen(
             )
         }
 
-        // About
         Spacer(Modifier.height(22.dp))
         val aboutShape = RoundedCornerShape(20.dp)
         Column(
@@ -210,7 +207,6 @@ fun DoctorDetailScreen(
             )
         }
 
-        // Patient reviews
         Spacer(Modifier.height(16.dp))
         val reviewShape = RoundedCornerShape(20.dp)
         Column(
@@ -225,7 +221,6 @@ fun DoctorDetailScreen(
             ReviewsBlock(doctor)
         }
 
-        // Next available
         Spacer(Modifier.height(16.dp))
         val cardShape = RoundedCornerShape(20.dp)
         Column(
@@ -290,7 +285,7 @@ fun DoctorDetailScreen(
         }
 
     }
-        // Fixed bottom bar with the Book button
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()

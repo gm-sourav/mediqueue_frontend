@@ -54,17 +54,12 @@ data class RequestItem(
     val patientGender: String?,
     val patientPhotoUrl: String?,
     val date: LocalDate,
-    val timeRange: String,      // "10:00 AM – 10:30 AM"
+    val timeRange: String,
     val reason: String,
     val department: String,
-    val expired: Boolean        // slot time already over: reject only
+    val expired: Boolean
 )
 
-/**
- * Doctor's inbox of PENDING appointment requests (today onward), grouped by day.
- * onConfirm / onReject get a `done` callback: call it when the request finishes,
- * so the buttons of that card are disabled while it is being processed.
- */
 @Composable
 fun DoctorRequestsScreen(
     items: List<RequestItem>,
@@ -93,7 +88,7 @@ fun DoctorRequestsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-                // ---------- Top bar ----------
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier

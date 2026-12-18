@@ -42,7 +42,6 @@ private val DxHeaderBg: Color get() = MediColors.TealTint
 private val DxNewBg: Color get() = MediColors.GreenBg
 private val DxNewText: Color get() = MediColors.GreenText
 
-/** Ekta prescription er puro page: doctor, diagnosis, medicines, advice */
 @Composable
 fun PrescriptionDetailScreen(
     prescription: PrescriptionItem,
@@ -72,7 +71,6 @@ fun PrescriptionDetailScreen(
                 fontWeight = FontWeight.Bold
             )
 
-            // Doctor card
             Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier
@@ -118,7 +116,6 @@ fun PrescriptionDetailScreen(
                 }
             }
 
-            // Diagnosis
             if (prescription.summary.isNotBlank()) {
                 Spacer(Modifier.height(20.dp))
                 SectionLabel(stringResource(R.string.diagnosis_label))
@@ -143,7 +140,6 @@ fun PrescriptionDetailScreen(
                 }
             }
 
-            // Medicines
             Spacer(Modifier.height(20.dp))
             SectionLabel(
                 stringResource(R.string.medicines_title) + " · " + localizedNumber(prescription.medicines.size)
@@ -153,7 +149,6 @@ fun PrescriptionDetailScreen(
                 MedicineCard(number = index + 1, item = m)
             }
 
-            // Advice
             if (prescription.note != null) {
                 Spacer(Modifier.height(20.dp))
                 SectionLabel(stringResource(R.string.rx_advice_title))

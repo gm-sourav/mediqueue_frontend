@@ -55,7 +55,7 @@ import com.mediqueue.app.ui.theme.MediColors
 data class AdminDepartment(
     val id: Long,
     val name: String,
-    val icon: String,        // "heart", "brain", ...
+    val icon: String,
     val doctorCount: Int
 )
 
@@ -75,7 +75,6 @@ fun AdminDepartmentsScreen(
     var icon by rememberSaveable { mutableStateOf("general") }
     var submitted by rememberSaveable { mutableStateOf(false) }
 
-    // Add hoye gele name field khali
     LaunchedEffect(clearSignal) {
         if (clearSignal > 0) {
             name = ""

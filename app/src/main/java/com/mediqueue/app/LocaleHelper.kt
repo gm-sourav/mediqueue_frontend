@@ -14,7 +14,6 @@ object LocaleHelper {
     fun getSaved(context: Context): String? =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, null)
 
-    // MainActivity.attachBaseContext e eta call hobe
     fun wrap(base: Context): Context {
         val tag = getSaved(base) ?: return base
         val locale = Locale.forLanguageTag(tag)
@@ -24,7 +23,6 @@ object LocaleHelper {
         return base.createConfigurationContext(config)
     }
 
-    // Language save kore screen abar toiri kore
     fun apply(context: Context, tag: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_LANG, tag).apply()

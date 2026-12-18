@@ -64,7 +64,6 @@ class AdminViewModel : ViewModel() {
         unauthorized = false
     }
 
-    /** Departments + doctors duitai ekshathe ana */
     fun load() {
         viewModelScope.launch { fetchAll() }
     }
@@ -74,7 +73,7 @@ class AdminViewModel : ViewModel() {
         val (deps, docs) = coroutineScope {
             val a = async { call { ApiClient.api.getDepartments() } }
             val b = async { call { ApiClient.api.getAdminDoctors() } }
-            // Stats are only decoration on the home screen. If they fail, the rest still works.
+
             val c = async {
                 runCatching { ApiClient.api.getAdminStats().takeIf { it.isSuccessful }?.body() }.getOrNull()
             }
@@ -186,7 +185,7 @@ class AdminViewModel : ViewModel() {
             try {
                 val res = ApiClient.api.createDoctor(body)
                 if (res.isSuccessful) {
-                    // Photo is optional. If it fails the doctor is still created.
+
                     val created = res.body()
                     if (photoUri != null && created != null) {
                         runCatching {
@@ -253,7 +252,6 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    /** Deactivate (hide from patients, block login, keep history) or activate again */
     fun setDoctorActive(id: Long, active: Boolean, onDone: (success: Boolean, errorRes: Int?) -> Unit) {
         if (isSubmitting) return
         isSubmitting = true

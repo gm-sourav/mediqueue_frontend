@@ -72,7 +72,7 @@ fun RegisterScreen(
     val emailError = submitted && !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
     val phoneError = submitted && !PhoneRegex.matches(cleanPhone)
     val passError = submitted && password.length < 6
-    // Mismatch: confirm e kichu lekha shuru korlei dekhabe
+
     val confirmError = (submitted || confirm.isNotEmpty()) && confirm != password
 
     fun submit() {
@@ -197,7 +197,6 @@ fun RegisterScreen(
             )
         }
 
-        // Server error (email already registered, network...)
         if (errorRes != null) {
             Spacer(Modifier.height(12.dp))
             Text(

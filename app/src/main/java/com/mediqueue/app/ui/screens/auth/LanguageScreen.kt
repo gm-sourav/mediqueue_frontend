@@ -1,6 +1,5 @@
 package com.mediqueue.app.ui.screens.auth
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,11 +49,10 @@ private val BadgeText: Color get() = MediColors.GreenText
 @Composable
 fun LanguageScreen(onSaved: () -> Unit) {
     val context = LocalContext.current
-    // Ekhon app e kon language chalu ache
+
     val appLang = LocalConfiguration.current.locales[0].language
     val currentTag = if (appLang == "bn") "bn" else "en"
 
-    // User je language ta tap korbe (save er age)
     var pending by rememberSaveable { mutableStateOf(currentTag) }
 
     Column(

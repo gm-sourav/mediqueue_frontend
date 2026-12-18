@@ -102,7 +102,6 @@ fun HelpSupportScreen(onBack: () -> Unit) {
             fontSize = 12.5.sp
         )
 
-        // ---------- Contact ----------
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ContactCard(
@@ -136,7 +135,6 @@ fun HelpSupportScreen(onBack: () -> Unit) {
             )
         }
 
-        // ---------- FAQ ----------
         Spacer(Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.hs_faq_title),
@@ -165,7 +163,7 @@ private fun openIntent(context: android.content.Context, intent: Intent) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        // No dialer / mail app on this device (for example an emulator): ignore.
+
     }
 }
 

@@ -40,11 +40,6 @@ import com.mediqueue.app.data.DoctorDto
 import com.mediqueue.app.data.ProfileDto
 import com.mediqueue.app.ui.theme.MediColors
 
-/**
- * Gender + photo of people, looked up by name.
- * Many screens only know a doctor's name (appointments, prescriptions...), so the avatar
- * looks the details up here. The lists are filled whenever doctors are loaded.
- */
 object AvatarStore {
     data class Entry(val gender: String?, val photoUrl: String?)
 
@@ -86,7 +81,6 @@ private fun tintFor(name: String): Color {
     return AvatarTints[((seed % AvatarTints.size) + AvatarTints.size) % AvatarTints.size]
 }
 
-/** Illustration for a person. A patient without gender gets null (the caller shows initials). */
 @DrawableRes
 fun avatarRes(isDoctor: Boolean, gender: String?): Int? = when (gender?.uppercase()) {
     "MALE" -> if (isDoctor) R.drawable.ic_avatar_doctor_male else R.drawable.ic_avatar_user_male
@@ -94,7 +88,6 @@ fun avatarRes(isDoctor: Boolean, gender: String?): Int? = when (gender?.uppercas
     else -> if (isDoctor) R.drawable.ic_avatar_doctor_neutral else null
 }
 
-/** Real photo if there is one. While loading or on error it shows the illustration. */
 @Composable
 private fun PhotoOrIllustration(photoUrl: String?, @DrawableRes res: Int) {
     val illustration: @Composable () -> Unit = {
@@ -120,10 +113,6 @@ private fun PhotoOrIllustration(photoUrl: String?, @DrawableRes res: Int) {
     }
 }
 
-/**
- * Doctor avatar: real photo, else a male / female / neutral doctor illustration.
- * Gender and photo are looked up by the doctor's name (see AvatarStore).
- */
 @Composable
 fun DoctorAvatar(
     name: String,
@@ -144,10 +133,6 @@ fun DoctorAvatar(
     }
 }
 
-/**
- * The logged-in person's own avatar (patient / admin): photo, else gender illustration,
- * else gradient circle with initials.
- */
 @Composable
 fun UserAvatar(
     name: String,
@@ -174,10 +159,6 @@ fun UserAvatar(
     }
 }
 
-/**
- * Any patient's avatar (e.g. in the doctor's appointment list): photo, else gender
- * illustration, else initials. Data comes with the appointment, not from AvatarStore.
- */
 @Composable
 fun PatientAvatar(
     name: String,
@@ -222,10 +203,6 @@ private fun InitialsFill(name: String, size: Dp) {
     }
 }
 
-/**
- * Avatar for edit screens, with a small "+" badge. Tap to choose a photo.
- * [model] is a local picture (Uri) or a server photo URL; when null the illustration shows.
- */
 @Composable
 fun PhotoPickerAvatar(
     name: String,
@@ -295,7 +272,6 @@ fun PhotoPickerAvatar(
     }
 }
 
-/** Male / Female chips. Tap the selected one again to clear it. [selected] is "MALE", "FEMALE" or "". */
 @Composable
 fun GenderSelector(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     Row(

@@ -62,10 +62,8 @@ fun MediPill(
     }
 }
 
-/** true inside MediFieldCard: the label is enough, so inputs hide their placeholder text */
 val LocalInsideLabeledField = compositionLocalOf { false }
 
-/** The text field inside a MediFieldCard attaches this, so a tap anywhere on the card focuses it */
 val LocalFieldFocus = compositionLocalOf<FocusRequester?> { null }
 
 @Composable
@@ -89,7 +87,7 @@ fun MediFieldCard(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             ) {
-                // cards without a text field (chips, pickers) just ignore this
+
                 runCatching { focusRequester.requestFocus() }.onSuccess { keyboard?.show() }
             }
             .padding(horizontal = 14.dp, vertical = 11.dp),
@@ -167,8 +165,6 @@ fun MediInput(
     }
 }
 
-
-/** Soft teal-tinted shadow used by cards (look only). Put it before .clip(shape). */
 fun Modifier.softCardShadow(shape: androidx.compose.ui.graphics.Shape): Modifier =
     this.shadow(
         elevation = 3.dp,

@@ -24,7 +24,6 @@ class ForgotPasswordViewModel : ViewModel() {
         errorRes = null
     }
 
-    /** Step 1: ask the server to send a 6-digit code. Server always says OK (no email leak). */
     fun requestCode(email: String, onSent: () -> Unit) {
         if (isLoading) return
         isLoading = true
@@ -47,7 +46,6 @@ class ForgotPasswordViewModel : ViewModel() {
         }
     }
 
-    /** Step 2: send code + new password. */
     fun resetPassword(email: String, code: String, newPassword: String, onDone: () -> Unit) {
         if (isLoading) return
         isLoading = true

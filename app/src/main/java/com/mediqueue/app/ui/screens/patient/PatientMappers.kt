@@ -20,7 +20,6 @@ fun formatTime(raw: String, locale: Locale): String =
 
 fun formatTime(t: LocalTime, locale: Locale): String = t.format(fmt("h:mm a", locale))
 
-/** Today / Tomorrow, na hole pattern onujayi (jemon "EEE" ba "MMM d") */
 fun dayLabel(
     d: LocalDate,
     today: LocalDate,
@@ -43,11 +42,7 @@ fun slotLabel(
 ): String = dayLabel(p.first, today, todayWord, tomorrowWord, locale, "EEE") +
         " · " + formatTime(p.second, locale)
 
-/** The icon key (heart, brain, tooth, eye, child, bone, general). Drawn by DepartmentIcon. */
 fun departmentGlyph(icon: String?): String = icon?.lowercase()?.ifBlank { null } ?: "general"
-
-// NOTE: jodi "Type mismatch: required Long, found Int" error ashe,
-// shei line theke `.toInt()` muche dao (Department, DoctorItem, DoctorDetail er id).
 
 fun DepartmentDto.toUi(doctorCount: Int): Department =
     Department(id, name, doctorCount, departmentGlyph(icon ?: name))
@@ -105,14 +100,13 @@ fun List<SlotDto>.toSlotItems(
 
 private fun isUpcoming(status: String) = status == "PENDING" || status == "CONFIRMED"
 
-/** Upcoming age (nikotom age), tarpor past (notun age) */
 fun List<AppointmentDto>.toItems(
     fees: Map<Long, Int>,
     today: LocalDate,
     todayWord: String,
     tomorrowWord: String,
     locale: Locale,
-    servedUpTo: Pair<Long, Int>? = null,  // (active appointment id, token the doctor is serving now)
+    servedUpTo: Pair<Long, Int>? = null,
     myReviews: Map<Long, Int> = emptyMap()
 ): List<AppointmentItem> {
     val up = filter { isUpcoming(it.status) }
@@ -138,7 +132,6 @@ fun List<AppointmentDto>.toItems(
     }
 }
 
-/** Home er "Next appointment": ajker ba porer sobcheye kachher pending/confirmed */
 fun nextAppointmentOf(list: List<AppointmentDto>?, today: LocalDate): AppointmentDto? =
     list?.filter { isUpcoming(it.status) && !LocalDate.parse(it.slotDate).isBefore(today) }
         ?.minWithOrNull(compareBy({ it.slotDate }, { it.startTime }))

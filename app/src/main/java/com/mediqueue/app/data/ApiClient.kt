@@ -8,8 +8,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object ApiClient {
 
-    // Emulator theke PC er localhost
-    // BuildConfig.SERVER_URL (app/build.gradle.kts) set hole oi deployed server, na hole local PC
     val BASE_URL: String =
         when {
             com.mediqueue.app.BuildConfig.SERVER_URL.isNotBlank() ->
@@ -25,7 +23,6 @@ object ApiClient {
                 android.os.Build.HARDWARE.contains("goldfish") ||
                 android.os.Build.PRODUCT.contains("sdk")
 
-    /** Server sends "/uploads/x.jpg". Make it a full URL for Coil. */
     fun absoluteUrl(path: String?): String? {
         if (path.isNullOrBlank()) return null
         return if (path.startsWith("http")) path else BASE_URL.trimEnd('/') + path
@@ -46,7 +43,7 @@ object ApiClient {
                 chain.proceed(builder.build())
             }
             .apply {
-                // Log only in debug builds (release must never print tokens / passwords)
+
                 if (com.mediqueue.app.BuildConfig.DEBUG) {
                     addInterceptor(HttpLoggingInterceptor().apply {
                         level = HttpLoggingInterceptor.Level.BODY
@@ -54,7 +51,7 @@ object ApiClient {
                     })
                 }
             }
-            // Free Render server may be asleep: first request can take ~60 s
+
             .connectTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
             .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)

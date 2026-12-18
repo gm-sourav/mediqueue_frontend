@@ -92,7 +92,6 @@ fun LoginScreen(
     val currentLang = LocalConfiguration.current.locales[0].language
     val checkFieldsMsg = stringResource(R.string.err_check_fields)
 
-    // Server error (wrong password, network...) snackbar e dekhao
     LaunchedEffect(errorText) {
         if (errorText != null) {
             snackbar.showSnackbar(errorText)
@@ -315,7 +314,7 @@ private fun FieldCard(
             .clip(shape)
             .background(MediColors.Field)
             .border(1.dp, if (error) MediColors.Danger else Color.Transparent, shape)
-            // tap anywhere on the card -> focus the text field and open the keyboard
+
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null

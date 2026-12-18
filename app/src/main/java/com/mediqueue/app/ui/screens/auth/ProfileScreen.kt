@@ -48,7 +48,7 @@ private val LogoutRed: Color get() = MediColors.RedText
 fun ProfileScreen(
     name: String,
     email: String,
-    role: String, // "PATIENT", "DOCTOR" ba "ADMIN"
+    role: String,
     onLanguageClick: () -> Unit,
     onLogout: () -> Unit,
     onPersonalDetailsClick: () -> Unit = {},
@@ -93,7 +93,6 @@ fun ProfileScreen(
 
         Spacer(Modifier.height(18.dp))
 
-        // ---------- Header card ----------
         val cardShape = RoundedCornerShape(24.dp)
         Column(
             modifier = Modifier
@@ -237,7 +236,6 @@ private fun ProfileMenuRow(icon: IconKind, text: String, onClick: () -> Unit) {
     }
 }
 
-// "Nila Akter" -> "NA"
 internal fun initialsOf(name: String): String {
     val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     return when {

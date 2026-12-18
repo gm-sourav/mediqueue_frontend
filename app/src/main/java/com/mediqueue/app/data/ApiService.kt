@@ -15,7 +15,6 @@ import retrofit2.http.Query
 
 interface ApiService {
 
-    // ---- Auth ----
     @POST("api/auth/login")
     suspend fun login(@Body body: LoginRequest): Response<AuthResponse>
 
@@ -28,7 +27,6 @@ interface ApiService {
     @POST("api/auth/reset-password")
     suspend fun resetPassword(@Body body: ResetPasswordRequest): Response<Unit>
 
-    // ---- Profile (any role) ----
     @GET("api/me")
     suspend fun getMe(): Response<ProfileDto>
 
@@ -42,7 +40,6 @@ interface ApiService {
     @DELETE("api/me/photo")
     suspend fun deleteMyPhoto(): Response<ProfileDto>
 
-    // ---- Common ----
     @GET("api/departments")
     suspend fun getDepartments(): Response<List<DepartmentDto>>
 
@@ -58,7 +55,6 @@ interface ApiService {
         @Query("date") date: String
     ): Response<List<SlotDto>>
 
-    // ---- Patient ----
     @POST("api/patient/appointments")
     suspend fun bookAppointment(@Body body: BookRequest): Response<AppointmentDto>
 
@@ -77,11 +73,9 @@ interface ApiService {
     @GET("api/patient/prescriptions")
     suspend fun getMyPrescriptions(): Response<List<PrescriptionDto>>
 
-    // ---- Doctor ----
     @GET("api/doctor/appointments")
     suspend fun getDoctorAppointments(@Query("date") date: String): Response<List<AppointmentDto>>
 
-    /** Doctor's inbox: all PENDING requests from today onward */
     @GET("api/doctor/requests")
     suspend fun getDoctorRequests(): Response<List<AppointmentDto>>
 
@@ -109,7 +103,6 @@ interface ApiService {
         @Body body: PrescriptionRequest
     ): Response<ResponseBody>
 
-    // ---- Admin ----
     @POST("api/admin/departments")
     suspend fun createDepartment(@Body body: DepartmentRequest): Response<DepartmentDto>
 
@@ -128,7 +121,6 @@ interface ApiService {
     @PUT("api/admin/doctors/{id}")
     suspend fun updateDoctor(@Path("id") id: Long, @Body body: UpdateDoctorRequest): Response<DoctorDto>
 
-    /** All doctors, including deactivated ones */
     @GET("api/admin/doctors")
     suspend fun getAdminDoctors(): Response<List<DoctorDto>>
 
@@ -145,7 +137,6 @@ interface ApiService {
     @POST("api/admin/doctors/{id}/photo")
     suspend fun uploadDoctorPhoto(@Path("id") id: Long, @Part file: MultipartBody.Part): Response<DoctorDto>
 
-    // ---- doctor ratings ----
     @POST("api/patient/appointments/{id}/review")
     suspend fun submitReview(@Path("id") id: Long, @Body body: ReviewRequest): Response<Unit>
 

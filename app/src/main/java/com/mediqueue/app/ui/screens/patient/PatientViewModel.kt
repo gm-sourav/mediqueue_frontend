@@ -56,13 +56,12 @@ class PatientViewModel : ViewModel() {
     var errorRes by mutableStateOf<Int?>(null)
         private set
     var unauthorized by mutableStateOf(false)
-    /** true while a pull-to-refresh is running */
+
     var refreshing by mutableStateOf(false)
         private set
 
     private var deptDoctorsFor = -1L
 
-    // ---------- helpers ----------
     private fun handleHttp(code: Int) {
         if (code == 401 || code == 403) unauthorized = true
         errorRes = R.string.error_generic
@@ -91,7 +90,6 @@ class PatientViewModel : ViewModel() {
         null
     }
 
-    // ---------- ratings (optional data: failures are silent) ----------
     fun loadRatings() {
         viewModelScope.launch {
             try {
@@ -176,7 +174,6 @@ class PatientViewModel : ViewModel() {
         week = null
     }
 
-    // ---------- Departments ----------
     fun loadDepartments() {
         viewModelScope.launch {
             errorRes = null
@@ -190,12 +187,10 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    // ---------- Doctors of a department (+ next slots, 3 din) ----------
     fun loadDoctors(departmentId: Long) {
         viewModelScope.launch { doLoadDoctors(departmentId) }
     }
 
-    /** Pull-to-refresh on the doctors list */
     fun refreshDoctors(departmentId: Long) {
         if (refreshing) return
         viewModelScope.launch {
@@ -211,11 +206,10 @@ class PatientViewModel : ViewModel() {
     private suspend fun doLoadDoctors(departmentId: Long) {
         run {
             errorRes = null
-            // departmentId 0 = all doctors. Old list stays visible while the new one loads.
+
             val docs = call {
                 ApiClient.api.getDoctors(departmentId = departmentId.takeIf { it > 0 })
             } ?: return
-
 
             val today = LocalDate.now()
             val now = LocalTime.now()
@@ -244,7 +238,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    // ---------- Slots (7 din) ----------
     fun loadWeek(doctorId: Long) {
         viewModelScope.launch {
             errorRes = null
@@ -264,7 +257,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    // ---------- Booking ----------
     fun book(slotId: Long, reason: String, onDone: (success: Boolean, errorRes: Int?) -> Unit) {
         if (isBooking) return
         isBooking = true
@@ -290,7 +282,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    // ---------- My appointments ----------
     private suspend fun fetchAppointments() {
         if (allDoctors == null) {
             call { ApiClient.api.getDoctors() }?.let {
@@ -309,7 +300,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    /** Ajker CONFIRMED (token paoa) appointment: live queue er jonno */
     val activeAppointment: AppointmentDto?
         get() {
             val today = LocalDate.now().toString()
@@ -328,7 +318,6 @@ class PatientViewModel : ViewModel() {
         if (q != null) queue = q
     }
 
-    /** Home / Live Queue screen: appointment + queue duitai ana */
     fun loadHome() {
         viewModelScope.launch {
             errorRes = null
@@ -337,7 +326,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    /** Live Queue screen e 10 sec por por */
     fun refreshQueue() {
         viewModelScope.launch { fetchQueue() }
     }
@@ -349,7 +337,6 @@ class PatientViewModel : ViewModel() {
         }
     }
 
-    /** Pull-to-refresh: appointments + prescriptions (+ queue for Home) */
     fun refreshAll() {
         if (refreshing) return
         viewModelScope.launch {

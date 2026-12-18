@@ -90,7 +90,6 @@
     <string name="doctors_count">%1$s doctors</string>
     <string name="no_departments">No departments found</string>
 
-
     <string name="department_label">DEPARTMENT</string>
     <string name="search_doctors">Search doctors</string>
     <string name="consultation">Consultation</string>
@@ -110,7 +109,6 @@
     <string name="next_available">Next available</string>
     <string name="see_all">See all</string>
     <string name="book_now">Book now</string>
-
 
     <string name="choose_time">Choose a time</string>
     <string name="today">Today</string>
@@ -133,9 +131,7 @@
     <string name="back_label">Back</string>
     <string name="live_badge">LIVE</string>
     <string name="your_queue">Your queue</string>
-<!--    <string name="your_token">YOUR TOKEN</string>-->
     <string name="keep_handy">Keep this screen handy</string>
-<!--    <string name="now_serving">NOW SERVING</string>-->
     <string name="waiting_label">WAITING</string>
     <string name="queue_progress">Queue progress</string>
     <string name="updated_just_now">Updated just now</string>
@@ -146,7 +142,6 @@
         <item quantity="one">%1$s person</item>
         <item quantity="other">%1$s people</item>
     </plurals>
-
 
     <string name="prescriptions_title">Prescriptions</string>
     <string name="prescriptions_subtitle">Your care notes in one place.</string>
@@ -164,7 +159,6 @@
         <item quantity="other">%1$s notes</item>
     </plurals>
 
-
     <string name="doc_good_morning">Good morning, Doctor</string>
     <string name="doc_good_afternoon">Good afternoon, Doctor</string>
     <string name="doc_good_evening">Good evening, Doctor</string>
@@ -175,7 +169,6 @@
     <string name="confirm_action">Confirm</string>
     <string name="mark_complete">Mark as complete</string>
     <string name="no_appointments_day">No appointments for this day.</string>
-
 
     <string name="availability_label">Availability</string>
     <string name="create_slots_title">Create appointment slots</string>
@@ -196,7 +189,6 @@
         <item quantity="other">Create %1$s slots</item>
     </plurals>
 
-
     <string name="queue_control_badge">QUEUE CONTROL</string>
     <string name="live_status">Live</string>
     <string name="todays_queue">Today\'s queue</string>
@@ -208,7 +200,6 @@
         <item quantity="one">%1$s patient</item>
         <item quantity="other">%1$s patients</item>
     </plurals>
-
 
     <string name="appointment_back">Appointment</string>
     <string name="write_prescription_title">Write prescription</string>
@@ -225,7 +216,6 @@
     <string name="notes_for_patient_hint">Write care instructions or follow-up notes</string>
     <string name="save_prescription">Save prescription</string>
     <string name="add_medicine_first">Please add at least one medicine name.</string>
-
 
     <string name="error_invalid_credentials">Incorrect email or password.</string>
     <string name="error_network">Can\'t reach the server. Check your connection.</string>
@@ -257,7 +247,6 @@
     <string name="rx_advice_title">Doctor\'s advice</string>
 
     <string name="queue_not_available">Live queue opens on the day of your visit, once the doctor confirms your appointment.</string>
-
 
     <string name="admin_panel">Admin panel</string>
     <string name="clinic_management">Clinic management</string>
@@ -291,7 +280,6 @@
     <string name="error_doctor_create">Couldn\'t create the doctor. The email may already be in use.</string>
     <string name="error_department_create">Couldn\'t add the department. The name may already exist.</string>
 
-    <!-- Forgot password -->
     <string name="fp_title">Reset your password</string>
     <string name="fp_subtitle_email">Enter your account email. We\'ll send you a 6-digit code.</string>
     <string name="fp_subtitle_code">Enter the 6-digit code from your email and choose a new password.</string>
@@ -309,14 +297,11 @@
     <string name="fp_invalid_code">Invalid or expired code. Please request a new one.</string>
     <string name="fp_success">Password changed. Please sign in.</string>
 
-
-    <!-- Home (redesign) -->
     <string name="home_hero_title">Find the right doctor, without the wait</string>
     <string name="home_hero_sub">Pick a department, choose a time and get your token.</string>
     <string name="home_no_appt">No upcoming appointment</string>
     <string name="home_no_appt_sub">Book a visit and your token will show up here.</string>
 
-    <!-- Personal details -->
     <string name="pd_name">Full name</string>
     <string name="pd_phone">Phone number</string>
     <string name="pd_phone_hint">e.g. 01712345678</string>
@@ -329,7 +314,6 @@
     <string name="pd_err_phone">Enter a valid phone number</string>
     <string name="pd_err_check">Please check your details and try again.</string>
 
-    <!-- Help and support -->
     <string name="hs_subtitle">We\'re here to help. Find quick answers or contact us.</string>
     <string name="hs_call">Call us</string>
     <string name="hs_email">Email us</string>
@@ -390,7 +374,6 @@
     <string name="medicine_n">Medicine %1$s</string>
     <string name="medicine_name_hint">e.g. Paracetamol 500 mg</string>
 
-    <!-- patient batch: booking, DOB/blood, empty state, reminders -->
     <string name="period_morning">Morning</string>
     <string name="period_afternoon">Afternoon</string>
     <string name="period_evening">Evening</string>
@@ -408,7 +391,6 @@
     <string name="reminder_title">Appointment reminder</string>
     <string name="reminder_text">Your appointment with %1$s is at %2$s.</string>
 
-    <!-- deactivate doctor -->
     <string name="deactivate_doctor">Deactivate doctor</string>
     <string name="activate_doctor">Activate doctor</string>
     <string name="deactivate_doctor_title">Deactivate this doctor?</string>
@@ -465,7 +447,6 @@
     <string name="reviews_loading">Loading…</string>
     <string name="review_thanks">Thanks for your feedback!</string>
     <string name="error_review_conflict">You have already rated this visit, or it is not completed yet.</string>
-
 
     <string name="error_slot_passed">Slot time has already passed. Please reject this appointment.</string>
     <string name="requests_title">Requests</string>

@@ -325,7 +325,7 @@ fun AddDoctorScreen(
             if (isEdit) {
                 val isActive = editing?.active != false
                 Spacer(Modifier.height(10.dp))
-                // Main action: deactivate (history is kept) or activate again
+
                 OutlinedButton(
                     onClick = { if (isActive) confirmDeactivate = true else onToggleActive() },
                     enabled = !isSubmitting,
@@ -343,7 +343,7 @@ fun AddDoctorScreen(
                         fontSize = 14.sp
                     )
                 }
-                // Permanent delete only works for a doctor with no appointments
+
                 Spacer(Modifier.height(4.dp))
                 TextButton(
                     onClick = { confirmDelete = true },

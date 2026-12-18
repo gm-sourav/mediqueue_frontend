@@ -58,7 +58,6 @@ import java.time.format.DecimalStyle
 private val SlotAvailableBg: Color get() = MediColors.Card
 private val SlotBookedBg: Color get() = MediColors.Disabled
 
-/** hour = 0..23 of the slot start (used for Morning / Afternoon / Evening); -1 = unknown */
 data class SlotItem(
     val id: Long,
     val time: String,
@@ -189,7 +188,6 @@ fun PickSlotScreen(
                 fontWeight = FontWeight.Bold
             )
 
-            // Step indicator: Date -> Time -> Confirm
             Spacer(Modifier.height(16.dp))
             StepIndicator(
                 labels = listOf(
@@ -200,7 +198,6 @@ fun PickSlotScreen(
                 current = if (selectedSlot == null) 1 else 2
             )
 
-            // Date strip
             Spacer(Modifier.height(18.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -221,7 +218,6 @@ fun PickSlotScreen(
                 }
             }
 
-            // Slots grouped by part of day
             Spacer(Modifier.height(20.dp))
             Text(
                 text = selectedDate.format(fmt("EEEE, MMMM d")),
@@ -285,7 +281,6 @@ fun PickSlotScreen(
                 }
             }
 
-            // Reason
             Spacer(Modifier.height(20.dp))
             MediFieldCard(label = stringResource(R.string.reason_for_visit)) {
                 MediInput(
@@ -309,7 +304,6 @@ fun PickSlotScreen(
     }
 }
 
-/** current: 0-based index of the active step; earlier steps show a check mark */
 @Composable
 private fun StepIndicator(labels: List<String>, current: Int) {
     Row(

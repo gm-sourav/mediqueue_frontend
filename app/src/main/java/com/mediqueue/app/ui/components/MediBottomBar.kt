@@ -33,11 +33,9 @@ import com.mediqueue.app.ui.theme.MediColors
 
 class BarItem(val icon: IconKind, val label: String)
 
-
 private object BarMemory {
     var last: Int = -1
 }
-
 
 @Composable
 fun MediBottomBar(

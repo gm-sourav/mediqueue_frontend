@@ -24,15 +24,12 @@ enum class DoctorAction { CONFIRM, REJECT, COMPLETE }
 
 class DoctorViewModel : ViewModel() {
 
-    /** Dashboard: oi dine er appointment. null = ekhono load hocche ba error */
     var appointments by mutableStateOf<List<AppointmentDto>?>(null)
         private set
 
-    /** Requests inbox: all PENDING appointments from today onward. null = not loaded / error */
     var requests by mutableStateOf<List<AppointmentDto>?>(null)
         private set
 
-    /** Queue screen */
     var queue by mutableStateOf<QueueDto?>(null)
         private set
     var queueAppointments by mutableStateOf<List<AppointmentDto>?>(null)
@@ -50,7 +47,6 @@ class DoctorViewModel : ViewModel() {
 
     private var currentDate: LocalDate = LocalDate.now()
 
-    // ---------- helpers ----------
     private fun handleHttp(code: Int) {
         if (code == 401 || code == 403) unauthorized = true
         errorRes = R.string.error_generic
@@ -85,23 +81,17 @@ class DoctorViewModel : ViewModel() {
         currentDate = LocalDate.now()
     }
 
-    // ---------- Dashboard ----------
-    /**
-     * clear = true  : screen e prothom dhukle, loading dekhabe
-     * clear = false : date chip e tap korle, screen er date thik thakbe, list khali hoye notun ta ashbe
-     */
     fun loadAppointments(date: LocalDate, clear: Boolean) {
         currentDate = date
         errorRes = null
         appointments = if (clear) null else emptyList()
         viewModelScope.launch {
             val list = call { ApiClient.api.getDoctorAppointments(date.toString()) }
-            if (date != currentDate) return@launch      // porer date e chole gechi, purono response felo
-            appointments = list                          // fail hole null -> error + Retry
+            if (date != currentDate) return@launch
+            appointments = list
         }
     }
 
-    /** Pull-to-refresh: reload the current day without blanking the list. */
     fun refreshAppointments() {
         val date = currentDate
         viewModelScope.launch {
@@ -110,7 +100,6 @@ class DoctorViewModel : ViewModel() {
         }
     }
 
-    /** clear = false: keep the old list on screen while the new one loads (banner count, pull-to-refresh) */
     fun loadRequests(clear: Boolean = true) {
         if (clear) requests = null
         viewModelScope.launch {
@@ -134,11 +123,11 @@ class DoctorViewModel : ViewModel() {
                         requests = requests?.filterNot { it.id == updated.id }
                     }
                     onDone(true, null)
-                    // confirming can renumber other tokens of that day, so reload today's list quietly
+
                     if (action == DoctorAction.CONFIRM) refreshAppointments()
                 } else {
                     if (res.code() == 401 || res.code() == 403) unauthorized = true
-                    // status bodle gele (409) list ta notun kore anbo
+
                     val date = currentDate
                     call { ApiClient.api.getDoctorAppointments(date.toString()) }?.let {
                         if (date == currentDate) appointments = it
@@ -156,7 +145,6 @@ class DoctorViewModel : ViewModel() {
         }
     }
 
-    // ---------- Create slots ----------
     fun createSlots(
         date: LocalDate,
         start: LocalTime,
@@ -197,7 +185,6 @@ class DoctorViewModel : ViewModel() {
     private fun hhmm(t: LocalTime): String =
         String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
 
-    // ---------- Queue ----------
     fun loadQueue(clear: Boolean = true) {
         errorRes = null
         if (clear) {
@@ -252,7 +239,6 @@ class DoctorViewModel : ViewModel() {
         }
     }
 
-    // ---------- Prescription ----------
     fun savePrescription(
         appointmentId: Long,
         diagnosis: String,

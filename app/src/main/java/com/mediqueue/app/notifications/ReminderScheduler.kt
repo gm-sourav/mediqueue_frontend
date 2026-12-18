@@ -11,12 +11,6 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
-/**
- * Schedules a phone notification [LEAD_MINUTES] before every upcoming (PENDING / CONFIRMED)
- * appointment. Uses an inexact alarm, so no special permission is needed (it can be a few
- * minutes late). Call [sync] every time the appointment list is loaded: it adds new reminders
- * and removes the ones whose appointment was cancelled or finished.
- */
 object ReminderScheduler {
 
     const val LEAD_MINUTES = 60L
@@ -60,8 +54,8 @@ object ReminderScheduler {
             }.getOrNull() ?: continue
             if (!start.isAfter(now)) continue
             stillUpcoming.add(a.id.toString())
-            if (a.id.toString() in fired) continue   // already notified once
-            // If the 1-hour mark already passed but the visit is still ahead, remind in a few seconds
+            if (a.id.toString() in fired) continue
+
             val fireAt = start.minusMinutes(LEAD_MINUTES).let {
                 if (it.isAfter(now)) it else now.plusSeconds(5)
             }
@@ -81,7 +75,6 @@ object ReminderScheduler {
             wanted.add(a.id.toString())
         }
 
-        // Cancel reminders of appointments that are no longer upcoming
         val old = prefs.getStringSet(KEY_IDS, emptySet()).orEmpty()
         for (id in old - wanted) {
             val longId = id.toLongOrNull() ?: continue

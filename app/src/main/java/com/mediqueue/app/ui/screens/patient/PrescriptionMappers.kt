@@ -8,11 +8,6 @@ import java.time.format.DecimalStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/**
- * Backend e medicines ekta text, protita line:
- * "name | dosage | frequency | duration"
- * (Postman e onno format e likhle: puro line ta name hishebe dekhabe)
- */
 fun parseMedicines(text: String?): List<MedicineItem> =
     text.orEmpty().lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
         val parts = line.split("|").map { it.trim() }
@@ -25,10 +20,6 @@ fun parseMedicines(text: String?): List<MedicineItem> =
         )
     }
 
-/**
- * Department backend er prescription e nai, tai appointment theke nei.
- * "New" = last 7 din er visit (backend e read/unread flag nai).
- */
 fun List<PrescriptionDto>.toPrescriptionItems(
     appointments: List<AppointmentDto>,
     today: LocalDate,

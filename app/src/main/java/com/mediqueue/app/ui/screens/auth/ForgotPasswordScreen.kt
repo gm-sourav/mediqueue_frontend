@@ -50,11 +50,6 @@ import com.mediqueue.app.ui.components.MediPill
 import com.mediqueue.app.ui.theme.MediColors
 import kotlinx.coroutines.launch
 
-/**
- * Two steps on one screen:
- *  step 0 -> enter email, server sends a 6-digit code
- *  step 1 -> enter code + new password
- */
 @Composable
 fun ForgotPasswordScreen(
     onBackToLogin: () -> Unit,
@@ -74,7 +69,6 @@ fun ForgotPasswordScreen(
     val scope = rememberCoroutineScope()
     val codeSentMsg = stringResource(R.string.fp_code_sent)
 
-    // Back: step 1 -> step 0, step 0 -> login
     BackHandler {
         if (step == 1) {
             step = 0

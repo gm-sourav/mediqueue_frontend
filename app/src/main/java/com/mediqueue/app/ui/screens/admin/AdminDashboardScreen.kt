@@ -72,7 +72,7 @@ fun AdminDashboardScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
-            // ---------- Header ----------
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -101,11 +101,9 @@ fun AdminDashboardScreen(
                 )
             }
 
-            // ---------- Today ----------
             Spacer(Modifier.height(18.dp))
             TodayCard(stats)
 
-            // ---------- Totals ----------
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TotalCard(
@@ -145,7 +143,6 @@ fun AdminDashboardScreen(
                 )
             }
 
-            // ---------- Quick actions ----------
             Spacer(Modifier.height(22.dp))
             Text(
                 stringResource(R.string.quick_actions),
@@ -169,7 +166,6 @@ fun AdminDashboardScreen(
                 )
             }
 
-            // ---------- Recent appointments ----------
             Spacer(Modifier.height(24.dp))
             Text(
                 stringResource(R.string.admin_recent),

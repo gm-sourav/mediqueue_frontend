@@ -54,10 +54,6 @@ private val SplashTop = Color(0xFF0FA79E)
 private val SplashMid = Color(0xFF087A78)
 private val SplashBottom = Color(0xFF05505A)
 
-/**
- * Splash: teal gradient, logo tile with soft ripples, and a heartbeat (ECG) line
- * that draws itself while the app gets ready.
- */
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
     val progress = remember { Animatable(0f) }
@@ -87,7 +83,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(SplashTop, SplashMid, SplashBottom)))
     ) {
-        // soft decorative circles in the corners
+
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 color = Color.White.copy(alpha = 0.07f),
@@ -156,7 +152,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             )
 
             Spacer(Modifier.height(48.dp))
-            // Heartbeat line: draws from left to right while loading
+
             Canvas(
                 modifier = Modifier
                     .width(240.dp)

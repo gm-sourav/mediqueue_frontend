@@ -75,8 +75,8 @@ data class MedicineEntry(
 fun WritePrescriptionScreen(
     patientName: String,
     department: String,
-    time: String,                 // "10:00 AM"
-    status: String,               // CONFIRMED / COMPLETED
+    time: String,
+    status: String,
     patientGender: String? = null,
     patientPhotoUrl: String? = null,
     onBack: () -> Unit,
@@ -160,7 +160,7 @@ fun WritePrescriptionScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            // ---------- Top bar ----------
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -182,7 +182,6 @@ fun WritePrescriptionScreen(
                 )
             }
 
-            // ---------- Patient card ----------
             Spacer(Modifier.height(18.dp))
             val cardShape = RoundedCornerShape(20.dp)
             Row(
@@ -234,7 +233,6 @@ fun WritePrescriptionScreen(
                 )
             }
 
-            // ---------- Diagnosis ----------
             Spacer(Modifier.height(22.dp))
             MediFieldCard(label = stringResource(R.string.diagnosis_label)) {
                 MediInput(
@@ -245,7 +243,6 @@ fun WritePrescriptionScreen(
                 )
             }
 
-            // ---------- Medicines ----------
             Spacer(Modifier.height(22.dp))
             Text(
                 stringResource(R.string.medicines_title),
@@ -289,7 +286,6 @@ fun WritePrescriptionScreen(
                 )
             }
 
-            // ---------- Notes ----------
             Spacer(Modifier.height(22.dp))
             MediFieldCard(
                 label = stringResource(R.string.notes_for_patient),
@@ -325,7 +321,7 @@ private fun MedicineBlock(
             .border(1.dp, MediColors.Border, shape)
             .padding(14.dp)
     ) {
-        // Header: pill icon, number, remove
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically

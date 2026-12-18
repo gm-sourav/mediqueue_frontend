@@ -15,10 +15,6 @@ import java.io.ByteArrayOutputStream
 
 private const val MAX_SIDE = 800
 
-/**
- * Shrinks a picked photo to at most 800 px and saves it as JPEG (about 100-250 KB),
- * so the upload is fast and always under the server's 2 MB limit. Fixes phone rotation too.
- */
 suspend fun compressForUpload(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
     runCatching {
         val resolver = context.contentResolver

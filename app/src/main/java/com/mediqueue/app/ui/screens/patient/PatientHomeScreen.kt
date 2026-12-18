@@ -129,7 +129,7 @@ fun PatientHomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            // ---------- Header ----------
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -164,17 +164,14 @@ fun PatientHomeScreen(
                 }
             }
 
-            // ---------- Hero ----------
             Spacer(Modifier.height(18.dp))
             HeroCard(onBookClick)
 
-            // ---------- Live queue ----------
             if (queue != null) {
                 Spacer(Modifier.height(18.dp))
                 LiveQueueCard(queue)
             }
 
-            // ---------- Departments ----------
             if (departments.isNotEmpty()) {
                 Spacer(Modifier.height(22.dp))
                 Row(
@@ -229,7 +226,6 @@ fun PatientHomeScreen(
                 }
             }
 
-            // ---------- Next appointment ----------
             Spacer(Modifier.height(22.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -316,7 +312,7 @@ private fun HeroCard(onBookClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(8.dp))
-        // Decorative badge (replaces the old faceless doctor picture): stethoscope in soft rings
+
         Box(
             modifier = Modifier
                 .size(112.dp)

@@ -134,9 +134,6 @@ private fun doctorRouteFor(tab: DoctorTab): String = when (tab) {
     DoctorTab.Profile -> "profile"
 }
 
-// ---------- Screen transitions ----------
-// Main tabs crossfade (the new screen fades in over the old one, so the bottom bar never flickers),
-// pushing into a detail screen slides in from the right, going back slides it out.
 private val TAB_SCREENS = setOf(
     "patient_home", "doctors", "my_appointments", "profile",
     "doctor_dashboard", "create_slots", "queue_control",
@@ -145,7 +142,7 @@ private val TAB_SCREENS = setOf(
 private val AUTH_SCREENS = setOf("splash", "welcome", "login", "register", "forgot_password")
 
 private fun navTransition(from: String, to: String): ContentTransform {
-    // No animation around login/logout so old screens never linger on cleared data
+
     if (from in AUTH_SCREENS || to in AUTH_SCREENS) {
         return (EnterTransition.None togetherWith ExitTransition.None).apply { targetContentZIndex = 1f }
     }
@@ -177,7 +174,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
-    /** Ask the phone for its highest refresh rate (90/120 Hz) at the current resolution. */
     private fun requestHighRefreshRate() {
         try {
             val d = display ?: return
@@ -189,13 +185,13 @@ class MainActivity : ComponentActivity() {
                 window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
             }
         } catch (_: Exception) {
-            // best effort only
+
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Follow the phone's Light/Dark setting (activity is recreated when it changes)
+
         ThemeHelper.load(this)
         requestHighRefreshRate()
         val systemDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
@@ -242,10 +238,9 @@ class MainActivity : ComponentActivity() {
                     val avm: AdminViewModel = viewModel()
                     val pvm: ProfileViewModel = viewModel()
 
-                    // Temporary shorol navigation (pore real Navigation e jabe)
                     var screen by rememberSaveable { mutableStateOf("splash") }
                     var reload by remember { mutableIntStateOf(0) }
-                    // Role of the person who just logged in; not null while the "Welcome back" card is shown
+
                     var welcomeBackRole by remember { mutableStateOf<String?>(null) }
                     fun finishLogin() {
                         val role = welcomeBackRole ?: return
@@ -273,7 +268,7 @@ class MainActivity : ComponentActivity() {
                     var selectedDepartmentId by rememberSaveable { mutableLongStateOf(0L) }
                     var editingDoctorId by rememberSaveable { mutableLongStateOf(-1L) }
                     var editingDepartmentId by rememberSaveable { mutableLongStateOf(-1L) }
-                    // Doctors tab always opens with "All" selected
+
                     val onPatientTab: (PatientTab) -> Unit = { tab ->
                         if (tab == PatientTab.Doctors && screen != "doctors") {
                             selectedDepartmentId = 0L
@@ -299,7 +294,6 @@ class MainActivity : ComponentActivity() {
                         ).show()
                     }
 
-                    // Screen e dukle oi screen er data load
                     LaunchedEffect(screen, reload) {
                         when (screen) {
                             "departments" -> vm.loadDepartments()
@@ -345,8 +339,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Appointment reminders: ask notification permission once on Home, and
-                    // (re)schedule a reminder for every upcoming appointment whenever the list loads
                     val notifLauncher = rememberLauncherForActivityResult(
                         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
                     ) { }
@@ -368,7 +360,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Token expire hole login e pathao
                     LaunchedEffect(vm.unauthorized, dvm.unauthorized, avm.unauthorized, pvm.unauthorized) {
                         if (vm.unauthorized || dvm.unauthorized || avm.unauthorized || pvm.unauthorized) {
                             ApiClient.session.clear()
@@ -506,7 +497,6 @@ class MainActivity : ComponentActivity() {
 
                         "help_support" -> HelpSupportScreen(onBack = { screen = "profile" })
 
-                        // ================= ADMIN (real data) =================
                         "admin_home" -> {
                             val deps = avm.departments
                             val docs = avm.doctors
@@ -735,7 +725,6 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // ================= PATIENT (real data) =================
                         "patient_home" -> {
                             val next = nextAppointmentOf(vm.appointments, today)
                             PatientHomeScreen(
@@ -884,7 +873,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "my_appointments" -> {
-                            // keep statuses fresh (doctor may confirm / start / complete while this is open)
+
                             LaunchedEffect(Unit) {
                                 while (true) {
                                     kotlinx.coroutines.delay(15_000L)
@@ -943,12 +932,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // ================= Live Queue (real) =================
                         "live_queue" -> {
                             val appt = vm.activeAppointment
                             val q = vm.queue
-                            // My turn is already over (called/served) and my slot time has ended:
-                            // the live queue is of no use any more, so don't show a stale "Now serving".
+
                             val turnOver = appt != null && q != null &&
                                 (appt.tokenNo ?: Int.MAX_VALUE) <= q.currentToken &&
                                 runCatching { !LocalTime.parse(appt.endTime).isAfter(LocalTime.now()) }
@@ -1005,7 +992,6 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // ================= DOCTOR (real data) =================
                         "doctor_dashboard" -> {
                             val list = dvm.appointments
                             if (list == null) {
@@ -1088,7 +1074,7 @@ class MainActivity : ComponentActivity() {
                             if (q == null || qa == null) {
                                 LoadOrError(dvm.errorRes) { reload++ }
                             } else {
-                                // every 30s re-check so "Now serving" clears itself when the slot ends
+
                                 val nowTick by produceState(LocalTime.now()) {
                                     while (true) {
                                         delay(30_000)

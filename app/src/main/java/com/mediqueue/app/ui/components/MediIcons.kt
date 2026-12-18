@@ -21,10 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mediqueue.app.ui.theme.MediColors
 
-/**
- * Line icons drawn from SVG path data (24 x 24 grid, 1.8 stroke).
- * No extra library needed.
- */
 enum class IconKind(vararg val paths: String) {
     Home("M3 11.5L12 4l9 7.5", "M5.5 10v9.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V10"),
     Stethoscope("M6 3H5v6a4 4 0 0 0 8 0V3h-1", "M9 13v2a5 5 0 0 0 10 0v-2.5", "M19 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"),
@@ -80,7 +76,6 @@ fun MediIcon(
     }
 }
 
-// ---------- Department icons (coloured tile + line icon) ----------
 private class DeptStyle(val kind: IconKind, val bg: Color, val fg: Color)
 
 private fun deptStyle(icon: String?): DeptStyle {
@@ -101,7 +96,7 @@ private fun deptStyle(icon: String?): DeptStyle {
         else ->
             DeptStyle(IconKind.Cross, Color(0xFFE2F4F3), Color(0xFF0A8A83))
     }
-    // dark mode: soft translucent tile in the icon's own colour instead of a bright pastel
+
     return if (com.mediqueue.app.ui.theme.MediColors.isDark) DeptStyle(s.kind, s.fg.copy(alpha = 0.2f), s.fg) else s
 }
 

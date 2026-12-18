@@ -34,7 +34,6 @@ import com.mediqueue.app.ThemeHelper
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-/** Choose Light / Dark / System. The choice is applied instantly and remembered. */
 @Composable
 fun ThemeScreen() {
     val context = LocalContext.current

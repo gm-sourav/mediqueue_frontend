@@ -61,19 +61,18 @@ private val ApptRedBg: Color get() = MediColors.RedBg
 private val ApptRedText: Color get() = MediColors.RedText
 private val IconBoxBg: Color get() = MediColors.TealTint
 
-/** status: PENDING / CONFIRMED / COMPLETED / CANCELLED / REJECTED */
 data class AppointmentItem(
     val id: Long,
     val status: String,
     val token: Int?,
     val doctorName: String,
     val department: String,
-    val whenLabel: String,   // "Today", "Nov 5"
-    val time: String,        // "10:30 AM"
-    val date: String,        // "Nov 2"
+    val whenLabel: String,
+    val time: String,
+    val date: String,
     val fee: Int,
-    val inProgress: Boolean = false,  // doctor already reached my token: cannot cancel any more
-    val myRating: Int? = null         // stars I gave (COMPLETED only)
+    val inProgress: Boolean = false,
+    val myRating: Int? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

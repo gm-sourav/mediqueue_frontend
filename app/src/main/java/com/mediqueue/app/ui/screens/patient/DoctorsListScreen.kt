@@ -64,7 +64,7 @@ data class DoctorItem(
     val experienceYears: Int,
     val specialty: String,
     val fee: Int,
-    val nextSlot: String?,        // jemon "Today · 10:30 AM", slot na thakle null
+    val nextSlot: String?,
     val availableToday: Boolean,
     val rating: Double = 0.0,
     val ratingCount: Int = 0
@@ -124,7 +124,6 @@ fun DoctorsListScreen(
             )
             Spacer(Modifier.height(14.dp))
 
-            // Search bar
             val searchShape = RoundedCornerShape(26.dp)
             Row(
                 modifier = Modifier
@@ -221,7 +220,7 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
-        // Photo + name, specialty, experience and fee chips
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             DoctorAvatar(name = doctor.name, avatarSize = 84.dp, corner = 24.dp)
             Spacer(Modifier.width(14.dp))
@@ -279,7 +278,6 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
             }
         }
 
-        // Divider
         Spacer(Modifier.height(14.dp))
         Box(
             modifier = Modifier
@@ -289,7 +287,6 @@ private fun DoctorCard(doctor: DoctorItem, onClick: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
 
-        // Next slot + View
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

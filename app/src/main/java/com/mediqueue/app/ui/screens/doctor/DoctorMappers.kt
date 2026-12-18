@@ -8,11 +8,6 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
 
-/**
- * Backend e medicines ekta text. Protita medicine ek line:
- * "name | dosage | frequency | duration"
- * (porer step e patient er Prescriptions screen ei line gulo bhenge dekhabe)
- */
 fun medicinesToText(list: List<MedicineEntry>): String =
     list.filter { it.name.isNotBlank() }.joinToString("\n") {
         listOf(it.name, it.dosage, it.frequency, it.duration).joinToString(" | ") { s -> s.trim() }
@@ -45,7 +40,7 @@ fun queueInfoOf(
         it.tokenNo != null && (it.status == "CONFIRMED" || it.status == "COMPLETED")
     }
     val servingRaw = if (current > 0) numbered.firstOrNull { it.tokenNo == current } else null
-    // Slot time shesh hoye gele "Now serving" ar dekhabe na, prothom obosthay (—) fire jabe
+
     val slotOver = servingRaw?.let {
         runCatching { !LocalTime.parse(it.endTime).isAfter(now) }.getOrDefault(false)
     } ?: false
@@ -63,7 +58,6 @@ fun queueInfoOf(
     )
 }
 
-/** Requests inbox: one row per PENDING appointment. expired = slot already ended (can only be rejected) */
 fun List<AppointmentDto>.toRequestItems(
     locale: Locale,
     noReason: String,

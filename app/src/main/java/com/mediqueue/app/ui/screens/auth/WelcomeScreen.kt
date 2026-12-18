@@ -36,7 +36,6 @@ import com.mediqueue.app.R
 import com.mediqueue.app.ui.components.softCardShadow
 import com.mediqueue.app.ui.theme.MediColors
 
-/** Shown after the splash for people who are not logged in: choose Sign in or Create account. */
 @Composable
 fun WelcomeScreen(
     onSignIn: () -> Unit,
@@ -53,7 +52,6 @@ fun WelcomeScreen(
     ) {
         Spacer(Modifier.weight(1f))
 
-        // Logo (same mark as the splash screen)
         val logoShape = RoundedCornerShape(30.dp)
         Box(
             modifier = Modifier

@@ -86,7 +86,6 @@ fun CreateSlotsScreen(
     fun fmt(pattern: String) =
         DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
 
-    // Slots preview
     val slots = remember(startMin, endMin, lengthMin) {
         val list = mutableListOf<LocalTime>()
         var t = startMin
@@ -137,7 +136,7 @@ fun CreateSlotsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
-            // ---------- Header ----------
+
             Text(
                 stringResource(R.string.availability_label).uppercase(locale),
                 color = MediColors.Muted,
@@ -158,7 +157,6 @@ fun CreateSlotsScreen(
                 fontSize = 13.sp
             )
 
-            // ---------- Date ----------
             Spacer(Modifier.height(20.dp))
             SectionLabel(stringResource(R.string.field_date))
             Spacer(Modifier.height(10.dp))
@@ -174,7 +172,7 @@ fun CreateSlotsScreen(
                         selected = d == date
                     ) { epochDay = d.toEpochDay() }
                 }
-                // Any other day
+
                 val customSelected = date !in days
                 Column(
                     modifier = Modifier
@@ -207,7 +205,6 @@ fun CreateSlotsScreen(
                 fontSize = 12.sp
             )
 
-            // ---------- Time window ----------
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TimeCard(
@@ -224,7 +221,6 @@ fun CreateSlotsScreen(
                 )
             }
 
-            // ---------- Slot length ----------
             Spacer(Modifier.height(20.dp))
             SectionLabel(stringResource(R.string.slot_length))
             Spacer(Modifier.height(10.dp))
@@ -253,7 +249,6 @@ fun CreateSlotsScreen(
                 }
             }
 
-            // ---------- Preview ----------
             Spacer(Modifier.height(22.dp))
             val cardShape = RoundedCornerShape(20.dp)
             Column(
@@ -322,7 +317,6 @@ fun CreateSlotsScreen(
                 }
             }
 
-            // ---------- Create ----------
             Spacer(Modifier.height(18.dp))
             Button(
                 onClick = {

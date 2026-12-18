@@ -29,7 +29,6 @@ import com.mediqueue.app.ui.components.IconKind
 import com.mediqueue.app.ui.components.MediIcon
 import com.mediqueue.app.ui.theme.MediColors
 
-/** "Yeay! Welcome Back" card shown after a successful login. */
 @Composable
 fun LoginSuccessDialog(onContinue: () -> Unit) {
     Dialog(onDismissRequest = onContinue) {

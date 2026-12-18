@@ -70,13 +70,12 @@ private val PatientTints = listOf(
     Color(0xFFD8F0EE), Color(0xFFDCE9FB), Color(0xFFFDE9D9), Color(0xFFEBE4FA), Color(0xFFFCE4EA)
 )
 
-/** status: PENDING / CONFIRMED / COMPLETED / CANCELLED / REJECTED */
 data class DoctorAppointment(
     val id: Long,
-    val time: String,          // "10:00"
+    val time: String,
     val patientName: String,
-    val reason: String,        // "Follow-up"
-    val department: String,    // "Cardiology"
+    val reason: String,
+    val department: String,
     val status: String,
     val token: Int?,
     val patientGender: String? = null,
@@ -135,7 +134,7 @@ fun DoctorDashboardScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
-            // ---------- Header ----------
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -171,13 +170,11 @@ fun DoctorDashboardScreen(
                 )
             }
 
-            // ---------- Pending requests banner ----------
             if (pendingRequests > 0) {
                 Spacer(Modifier.height(18.dp))
                 RequestsBanner(count = pendingRequests, onClick = onOpenRequests)
             }
 
-            // ---------- Schedule card ----------
             Spacer(Modifier.height(18.dp))
             ScheduleCard(
                 dayLabel = dayLabel,
@@ -188,7 +185,6 @@ fun DoctorDashboardScreen(
                 next = next
             )
 
-            // ---------- Date strip ----------
             Spacer(Modifier.height(18.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -206,7 +202,6 @@ fun DoctorDashboardScreen(
                 }
             }
 
-            // ---------- List ----------
             Spacer(Modifier.height(22.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -514,7 +509,7 @@ private fun DoctorAppointmentCard(
 
         when (item.status) {
             "PENDING" -> {
-                // Confirm / reject now happens on the Requests screen
+
                 Spacer(Modifier.height(14.dp))
                 ActionButton(
                     text = stringResource(R.string.request_review),
@@ -597,7 +592,7 @@ private fun DocBadge(status: String, token: Int?) {
         "CONFIRMED" -> DocGreenBg to DocGreenText
         "COMPLETED" -> DocBlueBg to DocBlueText
         "PENDING" -> DocAmberBg to DocAmberText
-        else -> DocRedBg to DocRedText   // cancelled / rejected
+        else -> DocRedBg to DocRedText
     }
     val label = stringResource(
         when (status) {

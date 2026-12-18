@@ -27,7 +27,6 @@ import com.mediqueue.app.R
 import com.mediqueue.app.ui.theme.MediColors
 import java.text.NumberFormat
 
-// ---------- Number (5 -> ৫ jokhon Bangla) ----------
 @Composable
 fun localizedNumber(value: Int): String {
     val locale = LocalConfiguration.current.locales[0]
@@ -43,7 +42,6 @@ fun localizedDecimal(value: Double): String {
     return nf.format(value)
 }
 
-// "Nila Akter" -> "NA"
 fun initialsOf(name: String): String {
     val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     return when {
@@ -53,7 +51,6 @@ fun initialsOf(name: String): String {
     }
 }
 
-// ---------- Badges ----------
 val BadgeGreenBg: Color get() = MediColors.GreenBg
 val BadgeGreenText: Color get() = MediColors.GreenText
 private val BadgeAmberBg: Color get() = MediColors.AmberBg
@@ -75,7 +72,6 @@ fun MediBadge(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier)
     }
 }
 
-// status: PENDING, CONFIRMED, COMPLETED, CANCELLED, REJECTED
 @Composable
 fun StatusBadge(status: String, modifier: Modifier = Modifier) {
     val (label, bg, fg) = when (status.uppercase()) {
@@ -88,7 +84,6 @@ fun StatusBadge(status: String, modifier: Modifier = Modifier) {
     MediBadge(text = label, bg = bg, fg = fg, modifier = modifier)
 }
 
-// ---------- Bottom bar ----------
 enum class PatientTab { Home, Doctors, Bookings, Profile }
 
 @Composable
