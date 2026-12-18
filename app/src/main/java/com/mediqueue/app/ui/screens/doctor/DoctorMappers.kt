@@ -44,14 +44,15 @@ fun queueInfoOf(
     val slotOver = servingRaw?.let {
         runCatching { !LocalTime.parse(it.endTime).isAfter(now) }.getOrDefault(false)
     } ?: false
-    val serving = if (slotOver) null else servingRaw
+    val serving = if (servingRaw?.status == "CONFIRMED" && !slotOver) servingRaw else null
     val waiting = numbered
         .filter { it.status == "CONFIRMED" && (it.tokenNo ?: 0) > current }
         .sortedBy { it.tokenNo }
         .map { QueueEntry(it.tokenNo ?: 0, it.patientName, formatTime(it.startTime, locale)) }
     return QueueControlInfo(
         department = department,
-        nowServingToken = if (current > 0 && !slotOver) current else null,
+        nowServingId = serving?.id,
+        nowServingToken = if (serving != null) current else null,
         nowServingName = serving?.patientName,
         nowServingTime = serving?.let { formatTime(it.startTime, locale) },
         waiting = waiting

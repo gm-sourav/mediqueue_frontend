@@ -73,6 +73,7 @@ import com.mediqueue.app.ui.screens.doctor.CreateSlotsScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorAppointment
 import com.mediqueue.app.ui.screens.doctor.DoctorAction
 import com.mediqueue.app.ui.screens.doctor.DoctorDashboardScreen
+import com.mediqueue.app.ui.screens.doctor.DoctorHistoryScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorViewModel
 import com.mediqueue.app.ui.screens.doctor.QueueControlScreen
 import com.mediqueue.app.ui.screens.doctor.DoctorRequestsScreen
@@ -259,6 +260,8 @@ class MainActivity : ComponentActivity() {
                     }
 
                     var selectedDocAppt by remember { mutableStateOf<DoctorAppointment?>(null) }
+                    var rxBackTo by remember { mutableStateOf("doctor_dashboard") }
+                    var historyEpoch by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
 
                     var deptAdded by remember { mutableIntStateOf(0) }
                     var selectedPrescriptionId by rememberSaveable { mutableLongStateOf(0L) }
@@ -330,6 +333,7 @@ class MainActivity : ComponentActivity() {
                                 dvm.loadRequests(clear = false)
                             }
                             "doctor_requests" -> dvm.loadRequests(clear = false)
+                            "doctor_history" -> dvm.loadAppointments(LocalDate.ofEpochDay(historyEpoch), clear = true)
                             "queue_control" -> dvm.loadQueue()
                             "admin_home" -> {
                                 pvm.load()
@@ -384,7 +388,8 @@ class MainActivity : ComponentActivity() {
                             "live_queue" -> "my_appointments"
                             "prescriptions" -> "patient_home"
                             "prescription_detail" -> detailBackTo
-                            "create_slots", "queue_control", "write_prescription", "doctor_requests" -> "doctor_dashboard"
+                            "create_slots", "queue_control", "doctor_requests", "doctor_history" -> "doctor_dashboard"
+                            "write_prescription" -> rxBackTo
                             "add_doctor", "edit_doctor" -> "admin_doctors"
                             "admin_doctors", "admin_departments" -> "admin_home"
                             "department_detail" -> "admin_departments"
@@ -1000,23 +1005,45 @@ class MainActivity : ComponentActivity() {
                                 DoctorDashboardScreen(
                                     doctorName = ApiClient.session.name,
                                     appointments = list.toDoctorAppointments(locale, noReason),
-                                    onDateChange = { d -> dvm.loadAppointments(d, clear = false) },
                                     onRefresh = { dvm.refreshAppointments() },
                                     pendingRequests = dvm.requests?.size ?: 0,
                                     onOpenRequests = { screen = "doctor_requests" },
+                                    onOpenHistory = {
+                                        historyEpoch = LocalDate.now().toEpochDay()
+                                        screen = "doctor_history"
+                                    },
+                                    onAvatarClick = { screen = "profile" },
+                                    onTabSelected = { screen = doctorRouteFor(it) }
+                                )
+                            }
+                        }
+
+                        "doctor_history" -> {
+                            val list = dvm.appointments
+                            if (list == null) {
+                                LoadOrError(dvm.errorRes) { reload++ }
+                            } else {
+                                DoctorHistoryScreen(
+                                    appointments = list.toDoctorAppointments(locale, noReason),
+                                    selectedDate = LocalDate.ofEpochDay(historyEpoch),
+                                    onDateChange = { d ->
+                                        historyEpoch = d.toEpochDay()
+                                        dvm.loadAppointments(d, clear = false)
+                                    },
+                                    onBack = { screen = "doctor_dashboard" },
                                     onComplete = { a ->
                                         dvm.act(a.id, DoctorAction.COMPLETE) { ok, err -> if (!ok) toast(err) }
                                     },
-                                    onAvatarClick = { screen = "profile" },
                                     onAppointmentClick = { a ->
                                         if (a.status == "CONFIRMED" || a.status == "COMPLETED") {
                                             selectedDocAppt = a
+                                            rxBackTo = "doctor_history"
                                             screen = "write_prescription"
                                         } else {
                                             toast(R.string.rx_needs_confirmed)
                                         }
                                     },
-                                    onTabSelected = { screen = doctorRouteFor(it) }
+                                    onRefresh = { dvm.refreshAppointments() }
                                 )
                             }
                         }
@@ -1081,10 +1108,31 @@ class MainActivity : ComponentActivity() {
                                         value = LocalTime.now()
                                     }
                                 }
+                                val queueInfo = queueInfoOf(q, qa, dvm.myDepartment, locale, nowTick)
                                 QueueControlScreen(
-                                    info = queueInfoOf(q, qa, dvm.myDepartment, locale, nowTick),
+                                    info = queueInfo,
                                     onCallNext = {
                                         dvm.callNext { ok, err -> if (!ok) toast(err) }
+                                    },
+                                    onWritePrescription = {
+                                        queueInfo.nowServingId?.let { id ->
+                                            qa.toDoctorAppointments(locale, noReason).firstOrNull { it.id == id }?.let { a ->
+                                                selectedDocAppt = a
+                                                rxBackTo = "queue_control"
+                                                screen = "write_prescription"
+                                            }
+                                        }
+                                    },
+                                    onComplete = { done ->
+                                        val id = queueInfo.nowServingId
+                                        if (id == null) {
+                                            done()
+                                        } else {
+                                            dvm.act(id, DoctorAction.COMPLETE) { ok, err ->
+                                                done()
+                                                if (ok) dvm.loadQueue(clear = false) else toast(err)
+                                            }
+                                        }
                                     },
                                     isCalling = dvm.isCalling,
                                     onRefresh = { dvm.loadQueue(clear = false) },
@@ -1103,7 +1151,7 @@ class MainActivity : ComponentActivity() {
                                     department = a.department,
                                     time = a.time,
                                     status = a.status,
-                                    onBack = { screen = "doctor_dashboard" },
+                                    onBack = { screen = rxBackTo },
                                     onSave = { diagnosis, medicines, notes ->
                                         dvm.savePrescription(a.id, diagnosis, medicines, notes) { ok, err ->
                                             if (ok) {
@@ -1112,7 +1160,7 @@ class MainActivity : ComponentActivity() {
                                                     getString(R.string.rx_saved),
                                                     Toast.LENGTH_LONG
                                                 ).show()
-                                                screen = "doctor_dashboard"
+                                                screen = rxBackTo
                                             } else {
                                                 toast(err)
                                             }

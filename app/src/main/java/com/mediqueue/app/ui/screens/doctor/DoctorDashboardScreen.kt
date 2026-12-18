@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,19 +87,15 @@ data class DoctorAppointment(
 fun DoctorDashboardScreen(
     doctorName: String,
     appointments: List<DoctorAppointment>,
-    onDateChange: (LocalDate) -> Unit,
-    onComplete: (DoctorAppointment) -> Unit,
     onAvatarClick: () -> Unit,
     pendingRequests: Int = 0,
     onOpenRequests: () -> Unit = {},
-    onAppointmentClick: (DoctorAppointment) -> Unit = {},
+    onOpenHistory: () -> Unit = {},
     onTabSelected: (DoctorTab) -> Unit = {},
     onRefresh: () -> Unit = {}
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val today = remember { LocalDate.now() }
-    var epochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
-    val selectedDate = LocalDate.ofEpochDay(epochDay)
 
     fun fmt(pattern: String) =
         DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
@@ -110,18 +107,12 @@ fun DoctorDashboardScreen(
             else -> R.string.greet_evening
         }
     )
-    val todayWord = stringResource(R.string.today)
-    val tomorrowWord = stringResource(R.string.tomorrow)
-    val dayLabel = when (selectedDate) {
-        today -> todayWord
-        today.plusDays(1) -> tomorrowWord
-        else -> selectedDate.format(fmt("EEE, MMM d"))
-    }
+    val dayLabel = stringResource(R.string.today)
 
     val pendingCount = appointments.count { it.status == "PENDING" }
     val confirmedCount = appointments.count { it.status == "CONFIRMED" }
     val doneCount = appointments.count { it.status == "COMPLETED" }
-    val next = appointments.firstOrNull { it.status == "CONFIRMED" || it.status == "PENDING" }
+    val next = appointments.firstOrNull { it.status == "CONFIRMED" }
 
     Scaffold(
         containerColor = MediColors.Bg,
@@ -170,77 +161,67 @@ fun DoctorDashboardScreen(
                 )
             }
 
-            if (pendingRequests > 0) {
-                Spacer(Modifier.height(18.dp))
-                RequestsBanner(count = pendingRequests, onClick = onOpenRequests)
-            }
-
             Spacer(Modifier.height(18.dp))
             ScheduleCard(
                 dayLabel = dayLabel,
-                total = appointments.size,
+                total = pendingCount + confirmedCount + doneCount,
                 pending = pendingCount,
                 confirmed = confirmedCount,
                 done = doneCount,
                 next = next
             )
 
-            Spacer(Modifier.height(18.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                List(7) { today.plusDays(it.toLong()) }.forEach { d ->
-                    DayChip(
-                        weekday = d.format(fmt("EEE")),
-                        dayNumber = d.format(fmt("d")),
-                        selected = d == selectedDate
-                    ) {
-                        epochDay = d.toEpochDay()
-                        onDateChange(d)
-                    }
-                }
+            if (pendingRequests > 0) {
+                Spacer(Modifier.height(18.dp))
+                RequestsBanner(count = pendingRequests, onClick = onOpenRequests)
             }
 
-            Spacer(Modifier.height(22.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    stringResource(R.string.appointments_title),
-                    color = MediColors.Text,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = localizedNumber(appointments.size),
-                    color = MediColors.Teal,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(MediColors.Pill)
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            if (appointments.isEmpty()) {
-                EmptyDay()
-            }
-            appointments.forEachIndexed { index, a ->
-                if (index > 0) Spacer(Modifier.height(12.dp))
-                DoctorAppointmentCard(
-                    item = a,
-                    onReview = onOpenRequests,
-                    onComplete = { onComplete(a) },
-                    onPrescription = { onAppointmentClick(a) }
-                )
-            }
+            Spacer(Modifier.height(18.dp))
+            HistoryEntry(onClick = onOpenHistory)
             Spacer(Modifier.height(8.dp))
         }
         }
+    }
+}
+
+@Composable
+private fun HistoryEntry(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .softCardShadow(shape)
+            .clip(shape)
+            .background(MediColors.Card)
+            .border(1.dp, MediColors.Border, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MediColors.Pill),
+            contentAlignment = Alignment.Center
+        ) {
+            MediIcon(IconKind.Clock, tint = MediColors.Teal, iconSize = 22.dp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.appointment_history),
+                color = MediColors.Text,
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(R.string.history_entry_sub),
+                color = MediColors.Muted,
+                fontSize = 12.sp
+            )
+        }
+        MediIcon(IconKind.ChevronRight, tint = MediColors.Muted, iconSize = 20.dp)
     }
 }
 
@@ -322,7 +303,7 @@ private fun ScheduleCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.appointments_title),
+                text = stringResource(if (total == 1) R.string.appointment_one else R.string.appointment_many),
                 color = Color.White.copy(alpha = 0.85f),
                 fontSize = 14.sp,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -400,7 +381,7 @@ private fun MiniStat(label: String, value: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun DayChip(weekday: String, dayNumber: String, selected: Boolean, onClick: () -> Unit) {
+internal fun ScheduleDayChip(weekday: String, dayNumber: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
         modifier = Modifier
@@ -428,7 +409,7 @@ private fun DayChip(weekday: String, dayNumber: String, selected: Boolean, onCli
 }
 
 @Composable
-private fun EmptyDay() {
+internal fun EmptyDay() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -455,9 +436,8 @@ private fun EmptyDay() {
 }
 
 @Composable
-private fun DoctorAppointmentCard(
+internal fun DoctorAppointmentCard(
     item: DoctorAppointment,
-    onReview: () -> Unit,
     onComplete: () -> Unit,
     onPrescription: () -> Unit
 ) {
@@ -508,18 +488,6 @@ private fun DoctorAppointmentCard(
         )
 
         when (item.status) {
-            "PENDING" -> {
-
-                Spacer(Modifier.height(14.dp))
-                ActionButton(
-                    text = stringResource(R.string.request_review),
-                    fg = MediColors.TealDark,
-                    bg = MediColors.Pill,
-                    borderColor = MediColors.Pill,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onReview
-                )
-            }
             "CONFIRMED" -> {
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -623,6 +591,6 @@ private fun DoctorDashboardPreview() {
             DoctorAppointment(1, "10:00 AM", "Nila Akter", "Follow-up", "Cardiology", "PENDING", null),
             DoctorAppointment(2, "10:30 AM", "Rafi Ahmed", "New consultation", "Cardiology", "CONFIRMED", 28)
         ),
-        onDateChange = {}, onComplete = {}, onAvatarClick = {}, pendingRequests = 2
+        onAvatarClick = {}, pendingRequests = 2
     )
 }

@@ -28,7 +28,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,13 +68,16 @@ data class QueueControlInfo(
     val nowServingToken: Int?,
     val nowServingName: String?,
     val nowServingTime: String?,
-    val waiting: List<QueueEntry>
+    val waiting: List<QueueEntry>,
+    val nowServingId: Long? = null
 )
 
 @Composable
 fun QueueControlScreen(
     info: QueueControlInfo,
     onCallNext: () -> Unit,
+    onWritePrescription: () -> Unit = {},
+    onComplete: (done: () -> Unit) -> Unit = {},
     date: LocalDate = LocalDate.now(),
     isCalling: Boolean = false,
     onTabSelected: (DoctorTab) -> Unit = {},
@@ -80,6 +89,7 @@ fun QueueControlScreen(
         DateTimeFormatter.ofPattern("EEEE, MMM d", locale).withDecimalStyle(DecimalStyle.of(locale))
     )
     val next = info.waiting.firstOrNull()
+    var completing by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = MediColors.Bg,
@@ -201,6 +211,28 @@ fun QueueControlScreen(
                         )
                     }
                 }
+                if (info.nowServingId != null) {
+                    Spacer(Modifier.height(18.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ServingButton(
+                            text = stringResource(R.string.doc_open_rx),
+                            filled = false,
+                            enabled = !completing,
+                            modifier = Modifier.weight(1f),
+                            onClick = onWritePrescription
+                        )
+                        ServingButton(
+                            text = stringResource(R.string.complete_visit),
+                            filled = true,
+                            enabled = !completing,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                completing = true
+                                onComplete { completing = false }
+                            }
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -277,6 +309,35 @@ fun QueueControlScreen(
             Spacer(Modifier.height(8.dp))
         }
         }
+    }
+}
+
+@Composable
+private fun ServingButton(
+    text: String,
+    filled: Boolean,
+    enabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.5f)
+            .clip(shape)
+            .background(if (filled) Color.White else Color.Transparent)
+            .border(1.dp, Color.White.copy(alpha = if (filled) 1f else 0.7f), shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text,
+            color = if (filled) MediColors.TealDeep else Color.White,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
     }
 }
 

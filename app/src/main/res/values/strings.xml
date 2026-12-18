@@ -459,4 +459,11 @@
         <item quantity="one">%1$s pending request</item>
         <item quantity="other">%1$s pending requests</item>
     </plurals>
+
+    <string name="appointment_history">Appointment history</string>
+    <string name="complete_visit">Complete visit</string>
+    <string name="appointment_one">appointment</string>
+    <string name="appointment_many">appointments</string>
+    <string name="history_entry_sub">Past and upcoming appointments</string>
+
 </resources>

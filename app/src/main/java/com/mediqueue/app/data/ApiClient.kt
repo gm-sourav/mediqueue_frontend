@@ -16,6 +16,7 @@ object ApiClient {
             else -> "http://localhost:8080/"
         }
 
+
     private fun isEmulator(): Boolean =
         android.os.Build.FINGERPRINT.contains("generic") ||
                 android.os.Build.FINGERPRINT.contains("emulator") ||
