@@ -466,4 +466,8 @@
     <string name="appointment_many">appointments</string>
     <string name="history_entry_sub">Past and upcoming appointments</string>
 
+    <string name="fp_no_account">No account found with this email</string>
+    <string name="fp_wait_minute">Please wait a minute before requesting another code</string>
+
+
 </resources>

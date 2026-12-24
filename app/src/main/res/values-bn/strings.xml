@@ -460,4 +460,6 @@
     <string name="appointment_many">অ্যাপয়েন্টমেন্ট</string>
     <string name="history_entry_sub">আগের ও আসন্ন অ্যাপয়েন্টমেন্ট</string>
 
+    <string name="fp_no_account">এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি</string>
+    <string name="fp_wait_minute">নতুন কোড চাওয়ার আগে এক মিনিট অপেক্ষা করুন</string>
 </resources>

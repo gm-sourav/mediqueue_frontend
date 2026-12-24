@@ -34,7 +34,12 @@ class ForgotPasswordViewModel : ViewModel() {
                 if (res.isSuccessful) {
                     onSent()
                 } else {
-                    errorRes = if (res.code() == 400) R.string.err_invalid_email else R.string.error_generic
+                    errorRes = when (res.code()) {
+                        400 -> R.string.err_invalid_email
+                        404 -> R.string.fp_no_account
+                        409 -> R.string.fp_wait_minute
+                        else -> R.string.error_generic
+                    }
                 }
             } catch (e: IOException) {
                 errorRes = R.string.error_network
